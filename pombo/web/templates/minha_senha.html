@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Minha senha · Pombo{% endblock %}
+{% block main %}
+<section class="cartao entrada">
+  <h1>Trocar minha senha</h1>
+  {% if error %}<div class="erros" role="alert">{{ error }}</div>{% endif %}
+  {% if request.query_params.get('ok') %}<div class="sucesso" role="status">Senha trocada.</div>{% endif %}
+  <form class="ficha" method="post" action="/minha-senha">
+    <div><label for="atual">Senha atual</label>
+      <input type="password" id="atual" name="atual" autocomplete="current-password" required></div>
+    <div><label for="nova">Nova senha</label>
+      <input type="password" id="nova" name="nova" autocomplete="new-password" required minlength="4"></div>
+    <div><label for="confirmar">Repita a nova senha</label>
+      <input type="password" id="confirmar" name="confirmar" autocomplete="new-password" required minlength="4"></div>
+    <div><button>Trocar</button></div>
+  </form>
+</section>
+{% endblock %}

@@ -103,8 +103,18 @@ class Settings(BaseModel):
     max_email_mb: int = 20
     signature_path: Path | None = None  # imagem no fim dos e-mails (fica na pasta de dados do Pombo)
     demo_mode: bool = False
+    theme: Literal["auto", "creme", "branco", "escuro", "preto", "azul"] = "auto"  # "auto" segue o Windows
     ai_on_schedule: bool = False  # IA também nos envios agendados (senão só no teste e na prévia)
     start_with_windows: bool = True
+
+
+class User(BaseModel):
+    """Quem pode abrir o Pombo. A senha nunca é guardada: só o resumo (hash) dela."""
+
+    id: str
+    name: str
+    password_hash: str
+    admin: bool = False
 
 
 class Registry(BaseModel):
@@ -113,6 +123,7 @@ class Registry(BaseModel):
     email_lists: list[EmailList] = Field(default_factory=list)
     whatsapp_groups: list[WhatsAppGroup] = Field(default_factory=list)
     dispatches: list[Dispatch] = Field(default_factory=list)
+    users: list[User] = Field(default_factory=list)
     skip_all_on: date | None = None  # "Desativar os envios de hoje": todos, só nesse dia
 
     def skipped(self, d: Dispatch, day: date) -> bool:

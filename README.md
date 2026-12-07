@@ -27,6 +27,8 @@ Você cadastra uma vez **o quê** (arquivos), **para quem** (listas de e-mail, c
 - **Envia no horário**, por e-mail e WhatsApp, com `{saudacao}`, `{data}` e `{arquivos}` preenchidos sozinhos.
 - **Print da planilha com texto calculado**: lê o Excel, separa por supervisor (ou qualquer coluna), desenha a tabela da semana e escreve o texto ("5 vendedores fizeram 5 ou mais", "🔻 os que mais afetam a média"). Um print com legenda por supervisor, sem filtrar e ocultar à mão. [Como usar](docs/mensagens-com-print.md).
 - **Análise personalizada no e-mail** (demonstração com IA): o Pombo lê a 8081, resume o acompanhamento da pasta em porcentagens e o Claude escreve a análise no corpo do e-mail. Sem a chave, sai um texto pronto com os mesmos números. [Como usar](docs/analise-no-email.md).
+- **Login**: na primeira vez que abre, o Pombo pede para criar o administrador (nome e senha). Ele cadastra os outros usuários; só ele entra em Configurações.
+- **Temas**: Creme, Branco, Escuro, Preto, Azul-marinho ou Automático (segue o Windows), em Configurações › Aparência.
 - **Não enviar hoje**: um botão por envio, ou um para todos, pula só os envios do dia. No dia seguinte volta tudo ao normal.
 - **Mensagens só de texto** no horário: lembretes e avisos para grupos, sem arquivo.
 - **Nunca manda número velho sem avisar.** Se o arquivo não foi atualizado hoje, ele espera (confere a cada 15 min por até 1 h), depois desiste e **avisa você**, com um botão "Enviar mesmo assim".
@@ -61,7 +63,7 @@ Detalhes em [docs/arquitetura.md](docs/arquitetura.md).
 1. Instale o **Python 3.12 ou 3.13** marcando **"Install for me only"** (não precisa de admin). Versões mais novas podem ainda não ter todas as bibliotecas prontas. [Passo a passo](docs/instalacao.md).
 2. Baixe este projeto: botão verde **Code › Download ZIP** e extraia.
 3. Dois cliques em **`instalar.bat`**.
-4. Dois cliques em **`iniciar.bat`**. O Pombo abre no navegador.
+4. Dois cliques em **`iniciar.bat`**. O Pombo abre no navegador e pede para **criar o administrador** (nome e senha).
 5. Em **Configurações**: seu e-mail de envio, QR code do WhatsApp e "Abrir com o Windows".
 
 Primeira vez num PC novo? Siga [docs/primeiro-uso.md](docs/primeiro-uso.md).
@@ -69,6 +71,20 @@ Primeira vez num PC novo? Siga [docs/primeiro-uso.md](docs/primeiro-uso.md).
 ### Quer só ver funcionando?
 
 Dois cliques em **`demo.bat`**. O Pombo de demonstração abre em `http://127.0.0.1:8766`, com envios, contatos e histórico **fictícios**, em modo demonstração (nada é enviado de verdade). Ele usa outra pasta (`%LOCALAPPDATA%\Pombo-demo`) e outra porta, então abre junto com o Pombo de verdade sem mexer nele. O envio "Acompanhamento da Pasta (demonstração)" mostra a análise da IA: abra em **Envios** e clique em **Pré-visualizar o e-mail**. Para começar do zero, feche o Pombo da demonstração e apague a pasta `Pombo-demo`.
+
+### Esqueci a senha
+
+Se o administrador esquecer a senha: feche o Pombo e, no Prompt de Comando, na pasta do Pombo, rode
+
+```bat
+.venv\Scripts\python -m pombo.acesso esqueci
+```
+
+Isso apaga só os usuários (envios, contatos e histórico ficam), e o Pombo volta a pedir o administrador.
+
+## IA (opcional)
+
+O Pombo funciona sem IA. Com uma chave da API do Claude, ele escreve uma análise personalizada no e-mail dos acompanhamentos; sem a chave, a análise sai com um texto pronto, com os mesmos números. Para a IA vão só porcentagens e contagens, nunca nomes ou valores em reais. O que usa IA, como conseguir uma chave, quanto custa e como ver se está sendo usada: [docs/ia.md](docs/ia.md).
 
 ### Desinstalar
 
@@ -79,6 +95,7 @@ Dois cliques em **`desinstalar.bat`**. Ele fecha o Pombo, tira do "abrir com o W
 | Documento | Para quem |
 |---|---|
 | [Mensagens com print](docs/mensagens-com-print.md) | Analistas: o PHD e parecidos no automático |
+| [IA no Pombo](docs/ia.md) | Todos: o que usa IA, como conseguir uma chave, custo e privacidade |
 | [Análise no e-mail e "Não enviar hoje"](docs/analise-no-email.md) | Analistas: a análise escrita pela IA e como pular um dia |
 | [Ganho de tempo](docs/ganho-de-tempo.md) | Gestão: quanto o Pombo economiza, com a conta |
 | [WhatsApp hoje e com investimento](docs/whatsapp-hoje-e-com-investimento.md) | Gestão e TI: automação atual × API oficial da Meta |

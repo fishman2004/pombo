@@ -134,7 +134,7 @@
     <input type="text" id="subject" name="subject" value="{{ v.subject }}">
     <label for="message" style="margin-top:12px">Texto (e-mail e legenda do WhatsApp)</label>
     <textarea id="message" name="message">{{ v.message }}</textarea>
-    <p class="ajuda">Campos automáticos: <code>{saudacao}</code> (Bom dia/Boa tarde/Boa noite), <code>{data}</code>, <code>{hora}</code>, <code>{ontem}</code>, <code>{arquivos}</code>, <code>{analise}</code> (com a análise ligada).</p>
+    <p class="ajuda">Campos automáticos: <code>{saudacao}</code> (Bom dia/Boa tarde/Boa noite), <code>{data}</code>, <code>{hora}</code>, <code>{ontem}</code>, <code>{arquivos}</code> (nomes sem a extensão), <code>{analise}</code> (com a análise ligada).</p>
     <p class="ajuda campos-print">Com o print: {% for f in SNAPSHOT_FIELDS %}<code>{{ '{' ~ f ~ '}' }}</code>{% if not loop.last %} {% endif %}{% endfor %}.
       <code>{valor}</code> é o supervisor (ou o valor de "Um print por"), <code>{acima}</code>/<code>{abaixo}</code> contam quem ficou na meta pela média,
       <code>{piores}</code> lista os de média mais baixa.</p>

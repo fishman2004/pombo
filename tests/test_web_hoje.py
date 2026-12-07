@@ -15,7 +15,7 @@ def client(tmp_path, items=None, demo=False, wa_status="conectado"):
     store = Store(tmp_path / "cadastro.json")
     store.save(Registry(settings=Settings(demo_mode=demo)))
     engine = FakeEngine(items or {})
-    app = create_app(engine, store, FakeWhatsApp(wa_status), today=lambda: TODAY)
+    app = create_app(engine, store, FakeWhatsApp(wa_status), today=lambda: TODAY, require_login=False)
     return TestClient(app, base_url="http://127.0.0.1:8765"), engine
 
 
