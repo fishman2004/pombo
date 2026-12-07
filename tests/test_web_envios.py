@@ -176,3 +176,68 @@ def test_preview_error_is_shown(tmp_path):
     engine.preview = broken
     r = c.post(f"/envios/{d.id}/previa")
     assert "Não consegui montar o print" in r.text
+
+
+def _with_dispatch(store):
+    from pombo.models import Dispatch, Schedule
+
+    reg = store.load()
+    reg.dispatches = [Dispatch(id="d1", name="Vendas", email_list_ids=["l1"], subject="s", message="m",
+                               schedule=Schedule(weekdays={0}, times=[time(18, 0)])),
+                      Dispatch(id="d2", name="Outro", email_list_ids=["l1"], subject="s", message="m",
+                               schedule=Schedule(weekdays={0}, times=[time(18, 0)]))]
+    store.save(reg)
+
+
+def test_skip_and_reactivate_one_today(tmp_path):
+    c, store, _ = setup(tmp_path)
+    _with_dispatch(store)
+    assert "Não enviar hoje" in c.get("/envios").text
+    r = c.post("/envios/d1/pular-hoje", headers={"referer": "http://127.0.0.1:8765/envios"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/envios"
+    assert store.load().dispatches[0].skip_on == date(2026, 10, 19)
+    html = c.get("/envios").text
+    assert "não sai hoje" in html and "Reativar hoje" in html
+    c.post("/envios/d1/reativar-hoje")
+    assert store.load().dispatches[0].skip_on is None
+
+
+def test_skip_all_today_and_reactivate_one(tmp_path):
+    c, store, _ = setup(tmp_path)
+    _with_dispatch(store)
+    r = c.post("/hoje/pular", follow_redirects=False)
+    assert r.headers["location"] == "/" and store.load().skip_all_on == date(2026, 10, 19)
+    assert "Reativar os envios de hoje" in c.get("/").text
+    # reativar só um: os outros continuam desativados
+    c.post("/envios/d1/reativar-hoje")
+    reg = store.load()
+    assert reg.skip_all_on is None and not reg.skipped(reg.dispatches[0], date(2026, 10, 19))
+    assert reg.skipped(reg.dispatches[1], date(2026, 10, 19))
+    c.post("/hoje/reativar")
+    reg = store.load()
+    assert not any(reg.skipped(d, date(2026, 10, 19)) for d in reg.dispatches)
+
+
+def test_saving_form_keeps_skip(tmp_path):
+    c, store, _ = setup(tmp_path)
+    c.post("/envios", data=form(tmp_path))
+    d = store.load().dispatches[0]
+    c.post(f"/envios/{d.id}/pular-hoje")
+    c.post("/envios", data=form(tmp_path, id=d.id))
+    assert store.load().dispatches[0].skip_on == date(2026, 10, 19)
+
+
+def test_analysis_fields_round_trip(tmp_path):
+    c, store, _ = setup(tmp_path)
+    r = c.post("/envios", data=form(tmp_path, an_on="on", an_source='"S:\\8081.csv"', an_title="Pasta B",
+                                    an_supervisors="S-NORTE\nS-SUL", message="{saudacao}\n{analise}"))
+    assert r.status_code in (200, 303)
+    a = store.load().dispatches[0].analysis
+    assert a.title == "Pasta B" and a.supervisors == ["S-NORTE", "S-SUL"] and str(a.source) == "S:\\8081.csv"
+    assert "Pré-visualizar o e-mail" in c.get(f"/envios/{store.load().dispatches[0].id}").text
+
+
+def test_analysis_needs_source(tmp_path):
+    c, _, _ = setup(tmp_path)
+    r = c.post("/envios", data=form(tmp_path, an_on="on"))
+    assert r.status_code == 422 and "base de vendas" in r.text

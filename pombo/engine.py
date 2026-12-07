@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Callable, Literal, Protocol
 
-from . import rules
+from . import analise, rules
 from .channels import Channel, ChannelUnavailable, Target
 from .files import inspect
 from .history import SUCCESS, History, Row, run_label
@@ -21,7 +21,7 @@ from .store import Store
 
 log = logging.getLogger(__name__)
 
-State = Literal["agendado", "esperando", "enviado", "parcial", "falhou", "desistiu", "perdido"]
+State = Literal["agendado", "esperando", "enviado", "parcial", "falhou", "desistiu", "perdido", "pulado"]
 MANUAL_DEBOUNCE = timedelta(minutes=2)  # clique duplo em "Enviar agora" não manda duas vezes
 
 
@@ -98,8 +98,10 @@ class Engine:
         alerts: Alerts,
         clock: Callable[[], datetime] = datetime.now,
         snapshots: SnapshotRuns | None = None,
+        analyst: analise.Analyst | None = None,
     ) -> None:
         self.store = store
+        self.analyst = analyst or analise.Analyst()
         self.snapshots = snapshots or SnapshotRuns(store.path.parent / "recortes")
         self.history = history
         self.channels = channels
@@ -128,7 +130,9 @@ class Engine:
                 log.exception("erro inesperado no motor; seguindo no próximo ciclo")
 
     def _tick_dispatch(self, reg: Registry, d: Dispatch, now: datetime) -> None:
-        due = [s for s in rules.runs_for_day(d.schedule, now.date()) if s <= now]
+        # "Não enviar hoje" segura só as rodadas agendadas; um "Enviar agora" feito à mão continua valendo
+        skipped = reg.skipped(d, now.date())
+        due = [] if skipped else [s for s in rules.runs_for_day(d.schedule, now.date()) if s <= now]
         # da rodada mais nova para a mais velha: quem já entrou numa rodada nova
         # não recebe de novo por uma rodada velha que ficou pendente
         newer: list[Row] = []
@@ -177,6 +181,7 @@ class Engine:
             if built is None:
                 return
             targets, parts = built
+        analysis = _Lazy(lambda: self._analysis(d, reg.settings.ai_on_schedule))
         for t in targets:
             if _done(rows, t) or any(_matches(r, t) for r in newer):
                 continue
@@ -184,7 +189,7 @@ class Engine:
             # rodada manual só repete o que falhou; rodada antiga não ganha destinatário novo
             if not force and not touched and (retry_only or rules.is_missed(scheduled, now)):
                 continue
-            self._send_one(reg, d, run, now, t, rows, force, parts)
+            self._send_one(reg, d, run, now, t, rows, force, parts, analysis)
 
     def _targets(self, reg: Registry, d: Dispatch, run: str) -> tuple[list[Target], dict[str, Part] | None]:
         """Os destinatários da rodada. Com print, só depois de gerado é que se sabe quantas partes há."""
@@ -233,7 +238,11 @@ class Engine:
             self._record(reg, d, run, now, None, "esperando", f"{problem} (esperando até {slots[-1]:%H:%M})")
         return False
 
-    def _send_one(self, reg, d, run, now, t: Target, rows, force, parts: dict[str, Part] | None = None) -> None:
+    def _analysis(self, d: Dispatch, use_ai: bool) -> analise.Result | None:
+        return self.analyst.write(d.analysis, use_ai) if d.analysis is not None else None
+
+    def _send_one(self, reg, d, run, now, t: Target, rows, force, parts: dict[str, Part] | None = None,
+                  analysis: "_Lazy | None" = None) -> None:
         failures = _failures(rows, t)
         down_key = (d.id, run, f"{t.channel}:{t.key or t.label}")
         if not force:
@@ -250,7 +259,9 @@ class Engine:
         try:
             if channel is None:
                 raise ChannelUnavailable(f"canal {t.channel} não configurado")
-            channel.send(t, *_content(d, now, parts.get(t.key.rpartition("#")[2]) if parts else None),
+            result = analysis() if analysis is not None and t.channel == "email" else None
+            channel.send(t, *_content(d, now, parts.get(t.key.rpartition("#")[2]) if parts else None,
+                                      t.channel, result.text if result else ""),
                          use_bcc=d.use_bcc)
         except ChannelUnavailable as exc:
             if down_key not in self._unavailable_at:
@@ -317,10 +328,13 @@ class Engine:
         if s.self_whatsapp:
             targets.append(Target("whatsapp", "Eu (teste)", (s.self_whatsapp,)))
         results = []
+        result = self._analysis(d, use_ai=True) if any(t.channel == "email" for t in targets) else None
+        if result is not None and result.aviso:
+            results.append(("análise", result.aviso))
         for t in targets:
             try:
                 for part in parts:
-                    subject, message, files = _content(d, now, part)
+                    subject, message, files = _content(d, now, part, t.channel, result.text if result else "")
                     self.channels[t.channel].send(t, "[TESTE] " + subject, message, files)
                 results.append((t.channel, "ok"))
             except Exception as exc:
@@ -333,6 +347,13 @@ class Engine:
         if d.snapshot is None:
             return []
         return self.snapshots.preview(d, self.clock())
+
+    def preview_email(self, dispatch_id: str) -> tuple[str, str, analise.Result | None]:
+        """Assunto e texto do e-mail com a análise, sem enviar nada (botão "Pré-visualizar o e-mail")."""
+        d = next(x for x in self.store.load().dispatches if x.id == dispatch_id)
+        result = self._analysis(d, use_ai=True)
+        subject, message, _ = _content(d, self.clock(), None, "email", result.text if result else "")
+        return subject, message, result
 
     def timeline(self, day: date) -> list[TimelineItem]:
         reg = self.store.load()
@@ -369,6 +390,8 @@ class Engine:
             return item("esperando", last.detail)
         if not manual and (when := self._covered_by_manual(d.id, scheduled)):
             return item("enviado", f"pelo envio manual das {when:%H:%M}")
+        if not manual and reg.skipped(d, scheduled.date()):
+            return item("pulado", "desativado só hoje; amanhã volta ao normal")
         if r := _run_level(rows, "perdido"):
             return item("perdido", r.detail)
         if r := _run_level(rows, "desistiu"):
@@ -380,8 +403,23 @@ class Engine:
         return item("agendado")
 
 
-def _content(d: Dispatch, now: datetime, part: Part | None) -> tuple[str, str, list[Path]]:
-    """Assunto, texto e anexos de um envio. Com print, cada parte leva a sua imagem e a sua legenda."""
+class _Lazy:
+    """Calcula uma vez só, na primeira vez que alguém precisa (a análise lê a base inteira)."""
+
+    def __init__(self, fn) -> None:
+        self.fn, self.done, self.value = fn, False, None
+
+    def __call__(self):
+        if not self.done:
+            self.value, self.done = self.fn(), True
+        return self.value
+
+
+def _content(d: Dispatch, now: datetime, part: Part | None, channel: str = "email",
+             analysis: str = "") -> tuple[str, str, list[Path]]:
+    """Assunto, texto e anexos de um envio. Com print, cada parte leva a sua imagem e a sua legenda.
+    A análise (se houver) entra só no e-mail."""
     if part is not None:
-        return part.subject, part.text, [part.image]
-    return rules.render(d.subject, now, d.files), rules.render(d.message, now, d.files), [Path(f) for f in d.files]
+        return part.subject, analise.apply(part.text, analysis, channel), [part.image]
+    message = analise.apply(rules.render(d.message, now, d.files), analysis, channel)
+    return rules.render(d.subject, now, d.files), message, [Path(f) for f in d.files]

@@ -108,13 +108,33 @@
     </div>
   </details>
 
+  <details class="print" {% if v.an_on %}open{% endif %}>
+    <summary><strong>Análise personalizada no e-mail</strong> <span class="ajuda">opcional · a IA lê a 8081 e escreve sobre o acompanhamento</span></summary>
+    <div class="print-corpo">
+      <label style="font-weight:400"><input type="checkbox" name="an_on" {% if v.an_on %}checked{% endif %}> Escrever uma análise da base de vendas no corpo do e-mail</label>
+      <label for="an_source">Base de vendas (8081, CSV ou Excel)</label>
+      <input type="text" id="an_source" name="an_source" value="{{ v.an_source }}" placeholder="S:\Relatórios\(DADOS) - 8081 - Vendas.xlsx">
+      <label for="an_title">De quem é o acompanhamento</label>
+      <input type="text" id="an_title" name="an_title" value="{{ v.an_title }}" placeholder="Pasta B">
+      <div class="grade">
+        <div><label for="an_supervisors">Só estes supervisores <span class="ajuda">(um por linha; vazio = todos)</span></label>
+          <textarea id="an_supervisors" name="an_supervisors" style="min-height:64px" placeholder="S-NORTE">{{ v.an_supervisors }}</textarea></div>
+        <div><label for="an_suppliers">Só estes fornecedores <span class="ajuda">(um por linha; vazio = todos)</span></label>
+          <textarea id="an_suppliers" name="an_suppliers" style="min-height:64px">{{ v.an_suppliers }}</textarea></div>
+      </div>
+      <p class="ajuda">A análise entra onde estiver <code>{analise}</code> na mensagem; sem o campo, vai no fim do e-mail. No WhatsApp não vai.
+        Para a IA vão só porcentagens e contagens (fatia do faturamento, clientes positivados, ritmo do dia). Nome de cliente, de vendedor,
+        de supervisor e valor em reais não saem do PC. Sem a chave da IA, sai um texto pronto com os mesmos números.</p>
+    </div>
+  </details>
+
   <fieldset>
     <legend>Mensagem</legend>
     <label for="subject">Assunto do e-mail</label>
     <input type="text" id="subject" name="subject" value="{{ v.subject }}">
     <label for="message" style="margin-top:12px">Texto (e-mail e legenda do WhatsApp)</label>
     <textarea id="message" name="message">{{ v.message }}</textarea>
-    <p class="ajuda">Campos automáticos: <code>{saudacao}</code> (Bom dia/Boa tarde/Boa noite), <code>{data}</code>, <code>{hora}</code>, <code>{ontem}</code>, <code>{arquivos}</code>.</p>
+    <p class="ajuda">Campos automáticos: <code>{saudacao}</code> (Bom dia/Boa tarde/Boa noite), <code>{data}</code>, <code>{hora}</code>, <code>{ontem}</code>, <code>{arquivos}</code>, <code>{analise}</code> (com a análise ligada).</p>
     <p class="ajuda campos-print">Com o print: {% for f in SNAPSHOT_FIELDS %}<code>{{ '{' ~ f ~ '}' }}</code>{% if not loop.last %} {% endif %}{% endfor %}.
       <code>{valor}</code> é o supervisor (ou o valor de "Um print por"), <code>{acima}</code>/<code>{abaixo}</code> contam quem ficou na meta pela média,
       <code>{piores}</code> lista os de média mais baixa.</p>
@@ -146,8 +166,20 @@
 </section>
 {% endif %}
 
+{% if email_preview %}
+<section class="previa" aria-labelledby="h-previa-email">
+  <h2 id="h-previa-email">Pré-visualização do e-mail{% if email_preview.fonte == 'ia' %} · escrito pela IA{% elif email_preview.fonte == 'local' %} · texto pronto do Pombo{% endif %}</h2>
+  {% if email_preview.aviso %}<div class="avisos" role="status">{{ email_preview.aviso }}</div>{% endif %}
+  <div class="cartao email-previa">
+    <p><strong>Assunto:</strong> {{ email_preview.subject }}</p>
+    <div style="white-space: pre-wrap">{{ email_preview.message }}</div>
+  </div>
+</section>
+{% endif %}
+
 {% if v.id %}
 <div class="acoes" style="margin-top:18px">
+  {% if v.an_on %}<form method="post" action="/envios/{{ v.id }}/previa-email"><button class="discreto">Pré-visualizar o e-mail</button></form>{% endif %}
   {% if v.sn_on %}<form method="post" action="/envios/{{ v.id }}/previa"><button class="discreto">Pré-visualizar o print</button></form>{% endif %}
   <form method="post" action="/envios/{{ v.id }}/testar"><button class="discreto">Enviar teste só para mim</button></form>
   <form method="post" action="/envios/{{ v.id }}/enviar-agora" onsubmit="return confirm('Enviar agora para todos os destinatários?')"><button class="discreto">Enviar agora para todos</button></form>

@@ -1,6 +1,6 @@
 """O cadastro: contatos, listas, grupos, envios e configurações."""
 
-from datetime import time
+from datetime import date, time
 from pathlib import Path
 from typing import Literal
 
@@ -54,6 +54,19 @@ class Snapshot(BaseModel):
     title: str = ""  # faixa no topo da imagem; aceita os mesmos campos da mensagem
 
 
+class Analysis(BaseModel):
+    """Análise escrita no corpo do e-mail a partir da base de vendas (8081).
+
+    Para a IA vai só um resumo com porcentagens e contagens: nunca nome de cliente, de vendedor
+    ou valor em reais.
+    """
+
+    source: Path  # a 8081 em CSV ou Excel
+    title: str = ""  # de quem é o acompanhamento ("Pasta B"); ajuda a IA a falar com a equipe certa
+    supervisors: list[str] = Field(default_factory=list)  # vazio = todos; basta um pedaço do nome ("S-NORTE")
+    suppliers: list[str] = Field(default_factory=list)  # vazio = todos
+
+
 class Dispatch(BaseModel):
     id: str
     name: str
@@ -68,7 +81,9 @@ class Dispatch(BaseModel):
     use_bcc: bool = True
     check_freshness: bool = True
     active: bool = True
+    skip_on: date | None = None  # "Não enviar hoje": vale só nesse dia, no outro volta sozinho
     snapshot: Snapshot | None = None
+    analysis: Analysis | None = None
 
     @property
     def watched_files(self) -> list[Path]:
@@ -88,6 +103,7 @@ class Settings(BaseModel):
     max_email_mb: int = 20
     signature_path: Path | None = None  # imagem no fim dos e-mails (fica na pasta de dados do Pombo)
     demo_mode: bool = False
+    ai_on_schedule: bool = False  # IA também nos envios agendados (senão só no teste e na prévia)
     start_with_windows: bool = True
 
 
@@ -97,3 +113,7 @@ class Registry(BaseModel):
     email_lists: list[EmailList] = Field(default_factory=list)
     whatsapp_groups: list[WhatsAppGroup] = Field(default_factory=list)
     dispatches: list[Dispatch] = Field(default_factory=list)
+    skip_all_on: date | None = None  # "Desativar os envios de hoje": todos, só nesse dia
+
+    def skipped(self, d: Dispatch, day: date) -> bool:
+        return day in (d.skip_on, self.skip_all_on)

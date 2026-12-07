@@ -335,3 +335,39 @@ def test_send_now_waits_until_history_loaded(env):
     env.clock.now = at(10, 0)
     env.engine.send_now("d1")
     assert env.email.calls == []
+
+
+def _skip(env, *, all_=False, day=MON):
+    reg = env.store.load()
+    if all_:
+        reg.skip_all_on = day
+    else:
+        reg.dispatches[0].skip_on = day
+    env.store.save(reg)
+
+
+@pytest.mark.parametrize("all_", [False, True])
+def test_skip_today_sends_nothing_and_shows_state(env, all_):
+    _skip(env, all_=all_)
+    env.touch(at(17, 50))
+    env.run_until(at(18, 0), at(20, 30))
+    assert env.email.calls == [] and env.wa.calls == []
+    assert env.statuses() == []  # nem "perdido" nem "esperando" no histórico
+    [item] = env.engine.timeline(MON)
+    assert item.state == "pulado"
+
+
+def test_skip_is_only_for_that_day(env):
+    _skip(env, day=MON)
+    tue = date(2026, 10, 20)
+    env.touch(at(17, 50, day=tue))
+    env.tick_at(at(18, 0, day=tue))
+    assert len(env.email.calls) == 1
+    assert env.engine.timeline(tue)[0].state == "enviado"
+
+
+def test_send_now_still_works_when_skipped(env):
+    _skip(env)
+    env.clock.now = at(18, 5)
+    env.engine.send_now("d1")
+    assert len(env.email.calls) == 1

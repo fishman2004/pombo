@@ -9,12 +9,20 @@
 <div class="cartoes">
   {% for d in dispatches|sort(attribute='name') %}
   <article class="cartao {% if not d.active %}pausado{% endif %}">
-    <h3><a href="/envios/{{ d.id }}">{{ d.name }}</a>{% if not d.active %} <span class="etiqueta">pausado</span>{% endif %}</h3>
+    <h3><a href="/envios/{{ d.id }}">{{ d.name }}</a>{% if not d.active %} <span class="etiqueta">pausado</span>{% elif reg.skipped(d, today) %} <span class="etiqueta">não sai hoje</span>{% endif %}</h3>
     <p>{% for w in range(7) %}{% if w in d.schedule.weekdays %}{{ WEEKDAYS[w] }} {% endif %}{% endfor %}
       · {% for t in d.schedule.times %}{{ t.strftime('%H:%M') }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
     <p>{% for f in d.files %}{{ f.name }}{% if not loop.last %}, {% endif %}{% endfor %}
       {%- if d.snapshot %}{% if d.files %} · {% endif %}print de {{ d.snapshot.source.name }}{% if d.snapshot.split_column %}, um por valor da coluna {{ d.snapshot.split_column }}{% endif %}
-      {%- elif not d.files %}só mensagem{% endif %}</p>
+      {%- elif not d.files %}só mensagem{% endif %}
+      {%- if d.analysis %} · análise da {{ d.analysis.source.name }} no e-mail{% endif %}</p>
+    {% if d.active and today.weekday() in d.schedule.weekdays %}
+      {% if reg.skipped(d, today) %}
+      <form method="post" action="/envios/{{ d.id }}/reativar-hoje"><button class="discreto">Reativar hoje</button></form>
+      {% else %}
+      <form method="post" action="/envios/{{ d.id }}/pular-hoje"><button class="discreto">Não enviar hoje</button></form>
+      {% endif %}
+    {% endif %}
   </article>
   {% endfor %}
 </div>

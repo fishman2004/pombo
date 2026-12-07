@@ -113,6 +113,8 @@ h2 { font-size: 1.15rem; margin: 40px 0 12px; color: var(--tinta-suave); text-tr
 .detalhe { margin: 4px 0 0; color: var(--tinta-suave); font-size: .93rem; }
 .etiqueta { font-size: .75rem; padding: 1px 8px; border-radius: 999px; background: var(--azul-claro); color: var(--azul); }
 .item form { margin-top: 10px; }
+.acoes-item { display: flex; flex-wrap: wrap; gap: 8px; }
+.cartao form { margin-top: 8px; }
 
 .estado-enviado { --cor: var(--ok); }
 .estado-parcial { --cor: var(--espera); }
@@ -120,6 +122,9 @@ h2 { font-size: 1.15rem; margin: 40px 0 12px; color: var(--tinta-suave); text-tr
 .estado-falhou { --cor: var(--erro); }
 .estado-perdido { --cor: var(--perdido); }
 .estado-agendado { --cor: var(--neutro); }
+.estado-pulado { --cor: var(--neutro); }
+.estado-pulado .corpo { opacity: .65; box-shadow: none; background: transparent; border-style: dashed; border-left-style: solid; }
+.estado-pulado .estado { text-decoration: none; }
 .estado-agendado .corpo { box-shadow: none; background: transparent; border-style: dashed; border-left-style: solid; }
 
 .amanha .item time { padding-top: 10px; }
