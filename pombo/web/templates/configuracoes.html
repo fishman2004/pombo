@@ -129,5 +129,30 @@
     <input type="password" name="chave" autocomplete="off" placeholder="cole a chave aqui (vazio apaga)" style="flex:1; min-width:260px" aria-label="Chave da IA">
     <button>Salvar e testar</button>
   </form>
+
+  <h3 style="margin-top:18px">Uso da IA</h3>
+  <p>Chamadas à IA hoje: <strong>{{ ia_uso.hoje }}</strong> ({{ ia_uso.hoje_ok }} respondidas) ·
+     neste mês: <strong>{{ ia_uso.mes }}</strong> ({{ ia_uso.mes_ok }} respondidas)</p>
+  {% set u = ia_uso.ultima %}
+  {% if u %}
+  <p>Última análise: {{ u.when.strftime('%d/%m %H:%M') }}{% if u.envio %} · {{ u.envio }}{% endif %} ·
+    {% if u.fonte == 'ia' %}<strong class="ok">✦ escrita pela IA</strong>{% elif u.fonte == 'local' %}<strong>texto pronto do Pombo</strong>{% else %}<strong>não incluída</strong>{% endif %}
+    {% if u.aviso %}<br><span class="ajuda">{{ u.aviso }}</span>{% endif %}</p>
+  {% else %}
+  <p class="ajuda">Nenhuma análise escrita ainda. Use "Pré-visualizar o e-mail" num envio com a análise ligada.</p>
+  {% endif %}
+  {% if ia_uso.ultimo_erro %}<p class="ajuda">Último erro da IA ({{ ia_uso.ultimo_erro.when.strftime('%d/%m %H:%M') }}): {{ ia_uso.ultimo_erro.aviso }}</p>{% endif %}
+  {% if ia_uso.recentes %}
+  <details><summary>Últimos registros</summary>
+    <table class="tabela"><thead><tr><th>Quando</th><th>O quê</th><th>Resultado</th></tr></thead><tbody>
+    {% for r in ia_uso.recentes %}
+      <tr><td>{{ r.when.strftime('%d/%m %H:%M') }}</td>
+          <td>{{ 'teste da chave' if r.tipo == 'teste' else (r.envio or 'análise') }}</td>
+          <td>{% if r.fonte == 'ia' %}✦ IA respondeu{% elif not r.chamou_api %}texto pronto (sem chamar a IA){% else %}IA não respondeu{% endif %}{% if r.aviso and r.fonte != 'ia' %} · {{ r.aviso }}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody></table>
+  </details>
+  {% endif %}
+  <p class="ajuda">A conta oficial de chamadas e custo fica no painel da Anthropic (console.anthropic.com › Usage).</p>
 </section>
 {% endblock %}

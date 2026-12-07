@@ -406,7 +406,7 @@ def create_app(
     def config_page(request: Request, status_code: int = 200, **ctx) -> HTMLResponse:
         wa_status = whatsapp.status() if whatsapp is not None else "desconectado"
         return page(request, "configuracoes.html", status_code, active="configuracoes", wa_status=wa_status,
-                    ia_key=analise.masked(analise.read_key()), **ctx)
+                    ia_key=analise.masked(analise.read_key()), ia_uso=analise.usage(), **ctx)
 
     @app.get("/configuracoes", response_class=HTMLResponse)
     def configuracoes(request: Request):

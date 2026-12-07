@@ -200,3 +200,13 @@ def test_assinatura_recusa_arquivo_grande(env):
     big = PNG + b"x" * (1024 * 1024)
     r = _salvar(c, files={"signature": ("assinatura.png", big, "image/png")})
     assert r.status_code == 422 and "1 MB" in r.text
+
+
+def test_settings_show_ai_usage(env, monkeypatch):
+    c, *_, tmp_path = env
+    monkeypatch.setenv("POMBO_DADOS", str(tmp_path / "dados"))
+    from pombo import analise
+
+    analise.record_use("analise", "ia", True, envio="Acompanhamento da Pasta B")
+    html = c.get("/configuracoes").text
+    assert "Uso da IA" in html and "escrita pela IA" in html and "Acompanhamento da Pasta B" in html

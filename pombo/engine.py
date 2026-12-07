@@ -239,7 +239,7 @@ class Engine:
         return False
 
     def _analysis(self, d: Dispatch, use_ai: bool) -> analise.Result | None:
-        return self.analyst.write(d.analysis, use_ai) if d.analysis is not None else None
+        return self.analyst.write(d.analysis, use_ai, d.name) if d.analysis is not None else None
 
     def _send_one(self, reg, d, run, now, t: Target, rows, force, parts: dict[str, Part] | None = None,
                   analysis: "_Lazy | None" = None) -> None:

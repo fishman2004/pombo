@@ -216,3 +216,4 @@ td.num { font-family: var(--fonte-numeros); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+.ok { color: var(--ok); }

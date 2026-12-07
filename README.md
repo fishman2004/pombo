@@ -68,23 +68,11 @@ Primeira vez num PC novo? Siga [docs/primeiro-uso.md](docs/primeiro-uso.md).
 
 ### Quer só ver funcionando?
 
-No **Prompt de Comando** (cmd):
+Dois cliques em **`demo.bat`**. O Pombo de demonstração abre em `http://127.0.0.1:8766`, com envios, contatos e histórico **fictícios**, em modo demonstração (nada é enviado de verdade). Ele usa outra pasta (`%LOCALAPPDATA%\Pombo-demo`) e outra porta, então abre junto com o Pombo de verdade sem mexer nele. O envio "Acompanhamento da Pasta (demonstração)" mostra a análise da IA: abra em **Envios** e clique em **Pré-visualizar o e-mail**. Para começar do zero, feche o Pombo da demonstração e apague a pasta `Pombo-demo`.
 
-```bat
-set POMBO_DADOS=%TEMP%\pombo-demo
-.venv\Scripts\python -m tools.seed_demo
-.venv\Scripts\python -m pombo
-```
+### Desinstalar
 
-No **PowerShell**:
-
-```powershell
-$env:POMBO_DADOS = "$env:TEMP\pombo-demo"
-.venv\Scripts\python -m tools.seed_demo
-.venv\Scripts\python -m pombo
-```
-
-Cria uma pasta separada com envios, contatos e histórico **fictícios**, em modo demonstração. O script se recusa a escrever por cima de um cadastro de verdade.
+Dois cliques em **`desinstalar.bat`**. Ele fecha o Pombo, tira do "abrir com o Windows", pergunta o que fazer com os dados (manter, guardar uma cópia na Área de Trabalho e apagar, ou apagar sem cópia) e apaga os arquivos do programa. A pasta do histórico na rede, se houver, nunca é apagada.
 
 ## Documentação
 
