@@ -36,6 +36,8 @@ log = logging.getLogger(__name__)
 
 MODEL = "claude-opus-5-5"
 KEY_FILE = "chave-ia.txt"
+USAGE_FILE = "uso-ia.json"  # registro de cada análise: quando, se a IA respondeu e por quê não
+USAGE_KEEP = 1000
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro",
          "outubro", "novembro", "dezembro"]
 
@@ -80,6 +82,53 @@ def save_key(key: str) -> None:
 
 def masked(key: str) -> str:
     return f"{key[:10]}…{key[-4:]}" if len(key) > 16 else ("definida" if key else "")
+
+
+# ---------- registro de uso (para ver se a chave está sendo usada) ----------
+
+_usage_lock = threading.Lock()
+
+
+def _usage_path() -> Path:
+    return data_dir() / USAGE_FILE
+
+
+def _load_usage() -> list[dict]:
+    try:
+        data = json.loads(_usage_path().read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def record_use(kind: str, fonte: str, called_api: bool, aviso: str = "", envio: str = "",
+               now: datetime | None = None) -> None:
+    """Guarda uma linha por análise escrita (ou teste da chave). Nunca guarda a chave nem o texto."""
+    entry = {"quando": (now or datetime.now()).isoformat(timespec="seconds"), "tipo": kind, "envio": envio,
+             "fonte": fonte, "chamou_api": called_api, "aviso": aviso}
+    with _usage_lock:
+        rows = (_load_usage() + [entry])[-USAGE_KEEP:]
+        try:
+            _usage_path().write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+        except OSError:
+            log.warning("não consegui gravar o registro de uso da IA")
+
+
+def usage(now: datetime | None = None) -> dict:
+    """Resumo para a tela de Configurações: chamadas à IA hoje e no mês, a última análise e o último erro."""
+    now = now or datetime.now()
+    rows = _load_usage()
+    for r in rows:
+        r["when"] = datetime.fromisoformat(r["quando"])
+    calls = [r for r in rows if r.get("chamou_api")]
+    today = [r for r in calls if r["when"].date() == now.date()]
+    month = [r for r in calls if (r["when"].year, r["when"].month) == (now.year, now.month)]
+    analyses = [r for r in rows if r.get("tipo") == "analise"]
+    errors = [r for r in calls if r.get("fonte") != "ia"]
+    return {"hoje": len(today), "hoje_ok": sum(r["fonte"] == "ia" for r in today),
+            "mes": len(month), "mes_ok": sum(r["fonte"] == "ia" for r in month),
+            "ultima": analyses[-1] if analyses else None, "ultimo_erro": errors[-1] if errors else None,
+            "recentes": list(reversed(rows[-10:]))}
 
 
 # ---------- leitura da 8081 ----------
@@ -321,9 +370,11 @@ def test_key(key: str, client_factory=_client) -> tuple[bool, str]:
         return False, "Nenhuma chave salva."
     try:
         _ask(client_factory(key), "Responda só: ok", max_tokens=200)
+        record_use("teste", "ia", True)
         return True, "A chave funcionou. A IA está ligada."
     except Exception as exc:
         log.warning("ia: teste da chave falhou: %s", type(exc).__name__)
+        record_use("teste", "erro", True, explain(exc))
         return False, explain(exc)
 
 
@@ -343,35 +394,39 @@ class Analyst:
         self._lock = threading.Lock()
         self._cache: dict[tuple[str, bool], Result] = {}
 
-    def write(self, cfg: Analysis, use_ai: bool) -> Result:
+    def write(self, cfg: Analysis, use_ai: bool, envio: str = "") -> Result:
         try:
             s = summary(cfg, read_sales(cfg.source))
         except Exception as exc:
             log.warning("análise: não consegui ler a base %s: %s", cfg.source, exc)
             reason = str(exc) if isinstance(exc, AnaliseError) else f"não consegui ler {Path(cfg.source).name}"
-            return Result("", "erro", f"Análise não incluída: {reason}")
+            result = Result("", "erro", f"Análise não incluída: {reason}")
+            record_use("analise", result.fonte, False, result.aviso, envio)
+            return result
         signature = (json.dumps(s, sort_keys=True), use_ai)
         with self._lock:
             if signature in self._cache:
                 return self._cache[signature]
-        result = self._write(s, use_ai)
+        result, called = self._write(s, use_ai)
+        record_use("analise", result.fonte, called, result.aviso, envio)
         with self._lock:
             if len(self._cache) > 50:
                 self._cache.clear()
             self._cache[signature] = result
         return result
 
-    def _write(self, s: dict, use_ai: bool) -> Result:
+    def _write(self, s: dict, use_ai: bool) -> tuple[Result, bool]:
+        """A análise e se houve chamada à API."""
         if not use_ai:
-            return Result(local_text(s), "local", "IA desligada nos envios agendados: texto pronto do Pombo.")
+            return Result(local_text(s), "local", "IA desligada nos envios agendados: texto pronto do Pombo."), False
         key = read_key()
         if not key:
-            return Result(local_text(s), "local", "Sem chave da IA: texto pronto do Pombo. Cole a chave em Configurações.")
+            return Result(local_text(s), "local", "Sem chave da IA: texto pronto do Pombo. Cole a chave em Configurações."), False
         try:
-            return Result(ai_text(self.client_factory(key), s), "ia")
+            return Result(ai_text(self.client_factory(key), s), "ia"), True
         except Exception as exc:
             log.warning("ia: análise caiu para o texto pronto: %s", type(exc).__name__)
-            return Result(local_text(s), "local", explain(exc))
+            return Result(local_text(s), "local", explain(exc)), True
 
 
 def apply(message: str, analysis_text: str, channel: str) -> str:

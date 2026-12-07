@@ -170,3 +170,25 @@ def test_test_send_and_preview_use_ai(tmp_path):
     assert email.calls[0][2].endswith("• Texto da IA")
     subject, message, result = engine.preview_email("d1")
     assert result.fonte == "ia" and message.endswith("• Texto da IA") and len(client.prompts) == 1
+
+
+def test_usage_counts_calls_and_last_analysis():
+    assert analise.usage()["hoje"] == 0 and analise.usage()["ultima"] is None
+    a = analise.Analyst(lambda key: FakeClient())
+    a.write(Analysis(source=EXEMPLO), use_ai=True, envio="Pasta B")  # sem chave: não chama a API
+    u = analise.usage()
+    assert u["hoje"] == 0 and u["ultima"]["fonte"] == "local" and u["ultima"]["envio"] == "Pasta B"
+    analise.save_key("sk-ant-teste-1234567890")
+    a.write(Analysis(source=EXEMPLO, title="X"), use_ai=True, envio="Pasta B")
+    a.write(Analysis(source=EXEMPLO, title="X"), use_ai=True, envio="Pasta B")  # mesma base: não conta de novo
+    u = analise.usage()
+    assert (u["hoje"], u["hoje_ok"], u["mes"]) == (1, 1, 1) and u["ultima"]["fonte"] == "ia"
+    analise.Analyst(lambda key: FakeClient(fail=RuntimeError("x"))).write(Analysis(source=EXEMPLO, title="Y"), use_ai=True)
+    u = analise.usage()
+    assert (u["hoje"], u["hoje_ok"]) == (2, 1) and "Erro inesperado" in u["ultimo_erro"]["aviso"]
+    assert "sk-ant" not in analise._usage_path().read_text(encoding="utf-8")
+
+
+def test_key_test_is_recorded():
+    ok, _ = analise.test_key("sk-ant-teste-1234567890", lambda key: FakeClient())
+    assert ok and analise.usage()["recentes"][0]["tipo"] == "teste"

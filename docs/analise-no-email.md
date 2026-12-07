@@ -26,7 +26,13 @@ No envio do acompanhamento da pasta, o Pombo pode escrever uma análise no corpo
 4. Na mensagem, coloque `{analise}` onde a análise deve entrar. Sem o campo, ela vai no fim do e-mail. No WhatsApp ela não vai.
 5. Clique em **Pré-visualizar o e-mail** para ver o texto, ou em **Enviar teste só para mim** para receber no seu e-mail.
 
-Para ver sem mexer em nada de verdade, a pasta de demonstração (`python -m tools.seed_demo`) já vem com o envio "Acompanhamento da Pasta (demonstração)", usando a 8081 fictícia de `exemplos/`.
+Para ver sem mexer em nada de verdade, dê dois cliques em `demo.bat`: ele já vem com o envio "Acompanhamento da Pasta (demonstração)", usando uma 8081 fictícia. A demonstração tem a própria pasta de dados, então a chave precisa ser colada também nas Configurações dela.
+
+### Como saber se a IA está sendo usada
+
+- Na **Pré-visualização do e-mail**, o título diz "escrito pela IA" ou "texto pronto do Pombo" (com o motivo).
+- Em **Configurações › Chave da IA › Uso da IA**: chamadas à IA hoje e no mês (e quantas a IA respondeu), a última análise (de qual envio e se foi a IA), o último erro e os últimos registros. O registro fica em `uso-ia.json` na pasta de dados, sem a chave e sem o texto.
+- A conta oficial de chamadas e custo fica no painel da Anthropic (console.anthropic.com › Usage), na conta dona da chave.
 
 ### O que vai para a IA
 

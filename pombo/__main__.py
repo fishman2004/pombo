@@ -1,6 +1,7 @@
 """Ponto de entrada: `python -m pombo` (é o que o iniciar.bat chama)."""
 
 import logging
+import os
 import socket
 import sys
 import threading
@@ -13,7 +14,8 @@ from pathlib import Path
 from .engine import Engine
 from .paths import data_dir
 
-PORT = 8765
+PORT = int(os.environ.get("POMBO_PORTA") or 8765)  # o demo.bat usa 8766 para abrir junto com o de verdade
+DEMO = os.environ.get("POMBO_DEMO") == "1"
 TICK_SECONDS = 30
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 log = logging.getLogger("pombo")
@@ -89,15 +91,17 @@ def main() -> None:
     history = History(store.history_dir(), settings.analyst_name or "analista", data_dir() / "historico-pendente.csv")
 
     whatsapp = WhatsAppChannel(data_dir() / "whatsapp-sessao")
-    try:
-        whatsapp.start()
-    except Exception:
-        log.exception("não foi possível iniciar o WhatsApp")
+    if not DEMO:  # na demonstração nada é enviado: não abre uma segunda sessão do WhatsApp
+        try:
+            whatsapp.start()
+        except Exception:
+            log.exception("não foi possível iniciar o WhatsApp")
     email = EmailChannel(lambda: store.load().settings, lambda user: keyring.get_password("pombo", user))
     alerts = UserAlerts(lambda: store.load().settings, email)
     engine = Engine(store, history, {"email": email, "whatsapp": whatsapp}, alerts)
     engine.ready = False
-    app = create_app(engine, store, whatsapp, history=history, project_dir=PROJECT_DIR)
+    # a demonstração nunca mexe no "abrir com o Windows" do Pombo de verdade
+    app = create_app(engine, store, whatsapp, history=history, project_dir=None if DEMO else PROJECT_DIR)
     server = uvicorn.Server(server_config(app))  # antes das threads: se falhar, nada começou a enviar
 
     threading.Thread(target=_engine_loop, args=(engine, history, app), daemon=True, name="motor").start()
