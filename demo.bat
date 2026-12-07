@@ -22,6 +22,7 @@ if not exist "%POMBO_DADOS%\cadastro.json" (
 start "" ".venv\Scripts\pythonw.exe" -m pombo
 echo.
 echo  Demonstracao abrindo em http://127.0.0.1:8766
+echo  Entre como Analista Demo, senha 1234.
 echo  O envio "Acompanhamento da Pasta (demonstracao)" mostra a analise da IA:
 echo  abra em Envios e clique em "Pre-visualizar o e-mail".
 echo  A chave da IA fica em Configuracoes (vale so para a demonstracao).

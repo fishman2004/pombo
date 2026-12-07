@@ -3,6 +3,7 @@
 import logging
 import mimetypes
 import re
+import time as _time
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Callable
@@ -16,12 +17,12 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from .. import analise
+from .. import acesso, analise
 from ..channels import Target
 from ..channels.email import EmailChannel
 from ..channels.whatsapp import normalize_phone
 from ..files import inspect
-from ..models import Analysis, Contact, Dispatch, EmailList, Schedule, Settings, Snapshot
+from ..models import Analysis, Contact, Dispatch, EmailList, Schedule, Settings, Snapshot, User
 from ..snapshot import FIELDS as SNAPSHOT_FIELDS, SnapshotError, col_index, parse_columns
 from ..store import Store, new_id
 from ..winsys import set_start_with_windows
@@ -37,6 +38,8 @@ def _looks_like_image(data: bytes) -> bool:
 
 HERE = Path(__file__).parent
 ALLOWED_HOSTS = ("127.0.0.1", "localhost")
+THEMES = {"auto": "Automático (segue o Windows)", "creme": "Creme", "branco": "Branco", "escuro": "Escuro",
+          "preto": "Preto", "azul": "Azul-marinho"}
 WEEKDAYS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
 
 
@@ -60,6 +63,7 @@ def create_app(
     today: Callable[[], date] = date.today,
     history=None,
     project_dir: Path | None = None,
+    require_login: bool = True,
 ) -> FastAPI:
     app = FastAPI(title="Pombo", docs_url=None, redoc_url=None)
     app.state.history_locked = False
@@ -79,9 +83,35 @@ def create_app(
     templates = Jinja2Templates(directory=HERE / "templates")
     templates.env.globals["state_label"] = state_label
     templates.env.globals["WEEKDAYS"] = WEEKDAYS
+    templates.env.globals["THEMES"] = THEMES
     templates.env.globals["SNAPSHOT_FIELDS"] = SNAPSHOT_FIELDS
     app.state.previews = {}  # id do envio -> partes da última pré-visualização
     app.state.ai_client = analise._client  # os testes trocam por um falso
+
+    sessions = acesso.Sessions(store.path.parent)
+    OPEN_PATHS = ("/entrar", "/primeiro-acesso")
+    ADMIN_PREFIXES = ("/configuracoes", "/usuarios", "/whatsapp/", "/assinatura")
+
+    @app.middleware("http")
+    async def login_required(request: Request, call_next):
+        # tudo pede login, menos a própria tela de entrar, a do primeiro acesso e os arquivos de estilo
+        request.state.user = None
+        if not require_login:
+            return await call_next(request)
+        path = request.url.path
+        reg = store.load()
+        request.state.user = user = sessions.read(request.cookies.get(acesso.COOKIE, ""), reg)
+        if path.startswith("/static/") or path in OPEN_PATHS:
+            return await call_next(request)
+        if not reg.users:
+            return RedirectResponse("/primeiro-acesso", status_code=303)
+        if user is None:
+            if path == "/whatsapp/status":
+                return JSONResponse({"status": "login"}, status_code=401)
+            return RedirectResponse("/entrar", status_code=303)
+        if path.startswith(ADMIN_PREFIXES) and not user.admin:
+            return page(request, "negado.html", 403)
+        return await call_next(request)
 
     def page(request: Request, name: str, status_code: int = 200, **ctx) -> HTMLResponse:
         reg = store.load()
@@ -93,8 +123,83 @@ def create_app(
         if app.state.history_locked:
             banners.append(("alerta", "Histórico travado (aberto no Excel?). Os envios esperam até ele liberar.", None))
         return templates.TemplateResponse(
-            request, name, {"banners": banners, "settings": reg.settings, **ctx}, status_code=status_code
+            request, name, {"banners": banners, "settings": reg.settings, "user": getattr(request.state, "user", None),
+                            "login_on": require_login, **ctx}, status_code=status_code
         )
+
+    def bare(request: Request, template: str, status_code: int = 200, **ctx) -> HTMLResponse:
+        """Telas de entrar e de primeiro acesso: sem menu e sem faixas."""
+        return templates.TemplateResponse(request, template, {"banners": [], "settings": store.load().settings,
+                                                           "user": None, "bare": True, **ctx}, status_code=status_code)
+
+    def logged_in(user: User, to: str = "/") -> RedirectResponse:
+        r = RedirectResponse(to, status_code=303)
+        r.set_cookie(acesso.COOKIE, sessions.make(user), max_age=acesso.SESSION_DAYS * 86400, httponly=True,
+                     samesite="lax", path="/")
+        return r
+
+    # ---------- Entrar ----------
+
+    @app.get("/primeiro-acesso", response_class=HTMLResponse)
+    def primeiro_acesso(request: Request):
+        if store.load().users:
+            return RedirectResponse("/entrar", status_code=303)
+        return bare(request, "primeiro_acesso.html")
+
+    @app.post("/primeiro-acesso", response_class=HTMLResponse)
+    def primeiro_acesso_salvar(request: Request, name: str = Form(""), senha: str = Form(""), confirmar: str = Form("")):
+        reg = store.load()
+        if reg.users:
+            return RedirectResponse("/entrar", status_code=303)
+        name = name.strip()
+        error = "Informe o nome do administrador." if not name else acesso.password_problem(senha, confirmar)
+        if error:
+            return bare(request, "primeiro_acesso.html", 422, error=error, name=name)
+        user = User(id=new_id(), name=name, password_hash=acesso.hash_password(senha), admin=True)
+        reg.users = [user]
+        store.save(reg)
+        return logged_in(user)
+
+    @app.get("/entrar", response_class=HTMLResponse)
+    def entrar(request: Request):
+        if not store.load().users:
+            return RedirectResponse("/primeiro-acesso", status_code=303)
+        return bare(request, "entrar.html")
+
+    @app.post("/entrar", response_class=HTMLResponse)
+    def entrar_post(request: Request, name: str = Form(""), senha: str = Form("")):
+        user = acesso.find(store.load(), name)
+        if user is None or not acesso.check_password(senha, user.password_hash):
+            _time.sleep(0.5)  # chutar senhas fica lento
+            return bare(request, "entrar.html", 401, error="Nome ou senha incorretos.", name=name.strip())
+        return logged_in(user)
+
+    @app.post("/sair")
+    def sair():
+        r = RedirectResponse("/entrar", status_code=303)
+        r.delete_cookie(acesso.COOKIE, path="/")
+        return r
+
+    @app.get("/minha-senha", response_class=HTMLResponse)
+    def minha_senha(request: Request):
+        return page(request, "minha_senha.html")
+
+    @app.post("/minha-senha", response_class=HTMLResponse)
+    def minha_senha_salvar(request: Request, atual: str = Form(""), nova: str = Form(""), confirmar: str = Form("")):
+        me = request.state.user
+        if me is None:
+            return RedirectResponse("/", status_code=303)
+        if not acesso.check_password(atual, me.password_hash):
+            return page(request, "minha_senha.html", 422, error="A senha atual não confere.")
+        if error := acesso.password_problem(nova, confirmar):
+            return page(request, "minha_senha.html", 422, error=error)
+        reg = store.load()
+        for u in reg.users:
+            if u.id == me.id:
+                u.password_hash = acesso.hash_password(nova)
+                me = u
+        store.save(reg)
+        return logged_in(me, "/minha-senha?ok=1")
 
     @app.get("/", response_class=HTMLResponse)
     def hoje(request: Request):
@@ -406,7 +511,7 @@ def create_app(
     def config_page(request: Request, status_code: int = 200, **ctx) -> HTMLResponse:
         wa_status = whatsapp.status() if whatsapp is not None else "desconectado"
         return page(request, "configuracoes.html", status_code, active="configuracoes", wa_status=wa_status,
-                    ia_key=analise.masked(analise.read_key()), ia_uso=analise.usage(), **ctx)
+                    ia_key=analise.masked(analise.read_key()), ia_uso=analise.usage(), users=store.load().users, **ctx)
 
     @app.get("/configuracoes", response_class=HTMLResponse)
     def configuracoes(request: Request):
@@ -473,6 +578,7 @@ def create_app(
             signature_path=signature_path,
             demo_mode="demo_mode" in f,
             ai_on_schedule="ai_on_schedule" in f,
+            theme=f.get("theme") if f.get("theme") in THEMES else "auto",
             start_with_windows="start_with_windows" in f,
         )
         store.save(reg)
@@ -485,6 +591,49 @@ def create_app(
         if old_history != reg.settings.history_dir:
             notes.append("A nova pasta do histórico vale depois de fechar e abrir o Pombo.")
         return config_page(request, notes=notes)
+
+    @app.post("/usuarios", response_class=HTMLResponse)
+    def usuario_novo(request: Request, name: str = Form(""), senha: str = Form(""), admin: str = Form("")):
+        reg = store.load()
+        name = name.strip()
+        if not name:
+            error = "Dê um nome ao usuário."
+        elif acesso.find(reg, name):
+            error = f"Já existe um usuário chamado {name}."
+        else:
+            error = acesso.password_problem(senha)
+        if error:
+            return config_page(request, 422, errors=[error])
+        reg.users.append(User(id=new_id(), name=name, password_hash=acesso.hash_password(senha), admin=bool(admin)))
+        store.save(reg)
+        return config_page(request, notes=[f"Usuário {name} criado."])
+
+    @app.post("/usuarios/{user_id}/senha", response_class=HTMLResponse)
+    def usuario_senha(request: Request, user_id: str, senha: str = Form("")):
+        if error := acesso.password_problem(senha):
+            return config_page(request, 422, errors=[error])
+        reg = store.load()
+        for u in reg.users:
+            if u.id == user_id:
+                u.password_hash = acesso.hash_password(senha)
+                store.save(reg)
+                if request.state.user is not None and u.id == request.state.user.id:
+                    return logged_in(u, "/configuracoes#usuarios")
+                return config_page(request, notes=[f"Senha de {u.name} trocada."])
+        return RedirectResponse("/configuracoes#usuarios", status_code=303)
+
+    @app.post("/usuarios/{user_id}/excluir", response_class=HTMLResponse)
+    def usuario_excluir(request: Request, user_id: str):
+        reg = store.load()
+        me = request.state.user
+        if me is not None and me.id == user_id:
+            return config_page(request, 422, errors=["Você não pode excluir o próprio usuário."])
+        rest = [u for u in reg.users if u.id != user_id]
+        if not any(u.admin for u in rest):
+            return config_page(request, 422, errors=["O Pombo precisa de pelo menos um administrador."])
+        reg.users = rest
+        store.save(reg)
+        return RedirectResponse("/configuracoes#usuarios", status_code=303)
 
     @app.post("/configuracoes/ia", response_class=HTMLResponse)
     def configuracoes_ia(request: Request, chave: str = Form("")):

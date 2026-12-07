@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Primeiro acesso · Pombo{% endblock %}
+{% block main %}
+<section class="cartao entrada">
+  <h1>Bem-vindo ao Pombo</h1>
+  <p>Primeiro, crie o <strong>administrador</strong>. Ele entra em tudo, inclusive em Configurações, e cadastra os outros usuários.</p>
+  {% if error %}<div class="erros" role="alert">{{ error }}</div>{% endif %}
+  <form class="ficha" method="post" action="/primeiro-acesso">
+    <div><label for="name">Nome do administrador</label>
+      <input type="text" id="name" name="name" value="{{ name or '' }}" autocomplete="username" required autofocus></div>
+    <div><label for="senha">Senha</label>
+      <input type="password" id="senha" name="senha" autocomplete="new-password" required minlength="4"></div>
+    <div><label for="confirmar">Repita a senha</label>
+      <input type="password" id="confirmar" name="confirmar" autocomplete="new-password" required minlength="4"></div>
+    <div><button>Criar e entrar</button></div>
+  </form>
+  <p class="ajuda">Guarde a senha. Se esquecer, veja "Esqueci a senha" na documentação do Pombo.</p>
+</section>
+{% endblock %}

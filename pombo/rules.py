@@ -61,7 +61,7 @@ def render(template: str, now: datetime, files: list[Path], extra: dict[str, str
         "data": now.strftime("%d/%m/%Y"),
         "hora": now.strftime("%H:%M"),
         "ontem": last_sales_day(now.date()).strftime("%d/%m/%Y"),
-        "arquivos": ", ".join(Path(f).name for f in files),
+        "arquivos": ", ".join(Path(f).stem for f in files),  # só o nome, sem ".xlsx"
         **(extra or {}),
     }
     # campo desconhecido ou chave solta fica como está, sem erro

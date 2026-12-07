@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Entrar · Pombo{% endblock %}
+{% block main %}
+<section class="cartao entrada">
+  <h1>Entrar no Pombo</h1>
+  {% if error %}<div class="erros" role="alert">{{ error }}</div>{% endif %}
+  <form class="ficha" method="post" action="/entrar">
+    <div><label for="name">Nome</label>
+      <input type="text" id="name" name="name" value="{{ name or '' }}" autocomplete="username" required autofocus></div>
+    <div><label for="senha">Senha</label>
+      <input type="password" id="senha" name="senha" autocomplete="current-password" required></div>
+    <div><button>Entrar</button></div>
+  </form>
+  <p class="ajuda">Não tem usuário? Peça ao administrador do Pombo neste PC.</p>
+</section>
+{% endblock %}

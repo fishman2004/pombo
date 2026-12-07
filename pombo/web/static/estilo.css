@@ -19,8 +19,9 @@
   color-scheme: light;
 }
 
+/* Temas (Configurações › Aparência). "auto" segue o Windows: creme de dia, escuro se o Windows estiver escuro. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root[data-tema="auto"], :root:not([data-tema]) {
     --papel: #12171d;
     --cartao: #1a2129;
     --tinta: #e8e4dc;
@@ -35,6 +36,66 @@
     --neutro: #7d8590;
     color-scheme: dark;
   }
+}
+
+:root[data-tema="escuro"] {
+    --papel: #12171d;
+    --cartao: #1a2129;
+    --tinta: #e8e4dc;
+    --tinta-suave: #a2abb6;
+    --linha: #2d3742;
+    --azul: #7fb2e5;
+    --azul-claro: #1d2c3b;
+    --ok: #4cc06d;
+    --espera: #f0b24a;
+    --erro: #f47b6e;
+    --perdido: #f59e5b;
+    --neutro: #7d8590;
+    color-scheme: dark;
+}
+
+:root[data-tema="branco"] {
+  --papel: #ffffff;
+  --cartao: #ffffff;
+  --tinta: #111827;
+  --tinta-suave: #4b5563;
+  --linha: #e5e7eb;
+  --azul: #1f4e79;
+  --azul-claro: #eef3f8;
+  --sombra: 0 1px 2px rgb(17 24 39 / 8%), 0 4px 12px rgb(17 24 39 / 6%);
+}
+
+:root[data-tema="preto"] {
+  --papel: #000000;
+  --cartao: #111111;
+  --tinta: #f5f5f5;
+  --tinta-suave: #a3a3a3;
+  --linha: #2a2a2a;
+  --azul: #8ab4f8;
+  --azul-claro: #1a1f29;
+  --ok: #4cc06d;
+  --espera: #f0b24a;
+  --erro: #f47b6e;
+  --perdido: #f59e5b;
+  --neutro: #8a8a8a;
+  --sombra: none;
+  color-scheme: dark;
+}
+
+:root[data-tema="azul"] {
+  --papel: #0b1f33;
+  --cartao: #12304d;
+  --tinta: #eaf2fb;
+  --tinta-suave: #a9bdd3;
+  --linha: #1f4466;
+  --azul: #7cc4ff;
+  --azul-claro: #173a5c;
+  --ok: #5fd38a;
+  --espera: #ffc15a;
+  --erro: #ff8a7a;
+  --perdido: #ffa866;
+  --neutro: #8da2b8;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -217,3 +278,10 @@ td.num { font-family: var(--fonte-numeros); white-space: nowrap; }
   * { transition: none !important; animation: none !important; }
 }
 .ok { color: var(--ok); }
+
+/* login */
+.conta { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: .93rem; }
+.conta form { margin: 0; }
+.conta a { color: var(--tinta-suave); text-decoration: none; }
+.entrada { max-width: 440px; margin: 40px auto; padding: 24px; }
+.entrada h1 { margin-top: 0; }

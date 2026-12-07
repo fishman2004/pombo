@@ -18,7 +18,7 @@ Redes de empresa às vezes bloqueiam programas que enviam e-mail ou acessam o Wh
 
 ## Configurar o Pombo
 
-1. Abra o Pombo (`iniciar.bat`).
+1. Abra o Pombo (`iniciar.bat`). Na primeira vez, ele pede para **criar o administrador**: nome e senha (pelo menos 4 caracteres). Guarde a senha.
 2. **Configurações**, com o **Modo demonstração ligado** por enquanto:
    - seu nome, seu e-mail e seu WhatsApp (para receber avisos e testes);
    - servidor, porta, segurança, usuário e senha do e-mail que funcionaram no teste;

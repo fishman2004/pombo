@@ -42,7 +42,7 @@ def test_retry_three_more_times_every_5_min():
 def test_render_fields_and_unknown_kept():
     now = datetime(2026, 10, 19, 18, 2)
     out = render("{saudacao}! {data} {hora} {arquivos} {xyz}", now, [Path("Vendas.xlsx"), Path("Plano.xlsx")])
-    assert out == "Boa noite! 19/10/2026 18:02 Vendas.xlsx, Plano.xlsx {xyz}"
+    assert out == "Boa noite! 19/10/2026 18:02 Vendas, Plano {xyz}"
 
 
 def test_render_tolerates_stray_braces():
@@ -60,3 +60,8 @@ def test_last_sales_day_skips_sunday():
     assert last_sales_day(date(2026, 10, 22)) == date(2026, 10, 21)
     assert last_sales_day(date(2026, 10, 26)) == date(2026, 10, 24)  # segunda olha o sábado
     assert render("{ontem} {valor}", datetime(2026, 10, 26, 9), [], {"valor": "S-LT"}) == "24/10/2026 S-LT"
+
+
+def test_arquivos_keeps_dots_in_the_name():
+    out = render("{arquivos}", datetime(2026, 10, 19, 9, 0), [Path(r"S:\(DADOS) - 8081 - Vendas.v2.xlsx"), Path("app.xlsx")])
+    assert out.endswith("Vendas.v2, app")

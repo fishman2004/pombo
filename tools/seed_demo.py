@@ -12,7 +12,8 @@ from datetime import datetime, time, timedelta
 from pathlib import Path
 
 from pombo.history import History, Row, run_label
-from pombo.models import Analysis, Contact, Dispatch, EmailList, Registry, Schedule, Settings, WhatsAppGroup
+from pombo.acesso import hash_password
+from pombo.models import Analysis, Contact, Dispatch, EmailList, Registry, Schedule, Settings, User, WhatsAppGroup
 from pombo.paths import data_dir
 from pombo.store import Store
 from tools.make_examples import make_examples
@@ -39,6 +40,8 @@ def seed(now: datetime | None = None) -> Path:
     reg = Registry(
         settings=Settings(analyst_name="Analista Demo", self_email="analista@exemplo.com", demo_mode=True,
                           start_with_windows=False, history_dir=base / "historico"),
+        # login da demonstração: Analista Demo, senha 1234
+        users=[User(id="u1", name="Analista Demo", password_hash=hash_password("1234"), admin=True)],
         contacts=[
             Contact(id="c1", name="Gestor Comercial", email="gestor@exemplo.com", whatsapp="5583900000001"),
             Contact(id="c2", name="Supervisora Norte", email="norte@exemplo.com"),

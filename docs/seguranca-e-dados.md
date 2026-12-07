@@ -43,3 +43,7 @@ Apresente o Pombo ao gestor e, se a empresa exigir, à TI. Esta documentação f
 ## IA na análise do e-mail
 
 A análise personalizada (ver [Análise no e-mail](analise-no-email.md)) manda para a API do Claude só um resumo com porcentagens e contagens, sem nome de cliente, de vendedor ou valor em reais. A chave fica em `chave-ia.txt` na pasta de dados do Pombo, nunca no repositório. Nos envios agendados a IA fica desligada até eu ligar em Configurações.
+
+## Login
+
+O Pombo pede nome e senha. O primeiro usuário, criado na primeira vez que o Pombo abre, é o administrador; só administradores entram em Configurações e cadastram usuários. A senha não é guardada: o `cadastro.json` guarda só um resumo dela (PBKDF2-SHA256 com sal). A sessão é um cookie assinado com um segredo que fica só neste PC (`segredo-sessao.txt` na pasta de dados), vale 30 dias e cai quando a senha é trocada. O login protege as telas de quem senta no PC; quem tem acesso à conta do Windows consegue apagar os usuários com `python -m pombo.acesso esqueci` (é o caminho para quando a senha é esquecida).

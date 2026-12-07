@@ -13,6 +13,8 @@ O cartão fica com "⏸ não sai hoje" e um botão **Reativar hoje** para desfaz
 
 ## Análise personalizada no e-mail (demonstração com IA)
 
+O que usa IA, como conseguir uma chave e quanto custa: [ia.md](ia.md).
+
 No envio do acompanhamento da pasta, o Pombo pode escrever uma análise no corpo do e-mail a partir da base de vendas (rotina 8081 do Winthor).
 
 ### Como ligar
@@ -32,7 +34,7 @@ Para ver sem mexer em nada de verdade, dê dois cliques em `demo.bat`: ele já v
 
 - Na **Pré-visualização do e-mail**, o título diz "escrito pela IA" ou "texto pronto do Pombo" (com o motivo).
 - Em **Configurações › Chave da IA › Uso da IA**: chamadas à IA hoje e no mês (e quantas a IA respondeu), a última análise (de qual envio e se foi a IA), o último erro e os últimos registros. O registro fica em `uso-ia.json` na pasta de dados, sem a chave e sem o texto.
-- A conta oficial de chamadas e custo fica no painel da Anthropic (console.anthropic.com › Usage), na conta dona da chave.
+- A conta oficial de chamadas e custo fica no painel da Anthropic (platform.claude.com, em Usage), na conta dona da chave.
 
 ### O que vai para a IA
 

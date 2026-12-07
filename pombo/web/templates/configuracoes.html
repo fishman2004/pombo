@@ -107,6 +107,15 @@
   </fieldset>
 
   <fieldset>
+    <legend>Aparência</legend>
+    <label for="theme">Tema</label>
+    <select id="theme" name="theme">
+      {% for k, label in THEMES.items() %}<option value="{{ k }}" {% if settings.theme == k %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <p class="ajuda">Vale para todas as telas do Pombo depois de salvar.</p>
+  </fieldset>
+
+  <fieldset>
     <legend>Funcionamento</legend>
     <label style="font-weight:400"><input type="checkbox" name="start_with_windows" {% if settings.start_with_windows %}checked{% endif %}> Abrir o Pombo junto com o Windows</label>
     <label style="font-weight:400"><input type="checkbox" name="demo_mode" {% if settings.demo_mode %}checked{% endif %}> Modo demonstração (não envia nada de verdade)</label>
@@ -119,6 +128,29 @@
 </form>
 
 <form method="post" action="/configuracoes/testar-email" style="margin-top:14px"><button class="discreto">Enviar e-mail de teste para mim</button></form>
+
+{% if login_on %}
+<section id="usuarios" class="cartao" style="margin-top:18px">
+  <h2>Usuários</h2>
+  <p class="ajuda">Quem pode abrir o Pombo neste PC. Administradores entram em Configurações e cadastram usuários; os outros usam Hoje, Envios, Contatos e Histórico.</p>
+  <table><thead><tr><th>Nome</th><th>Papel</th><th>Nova senha</th><th></th></tr></thead><tbody>
+  {% for u in users %}
+    <tr><td>{{ u.name }}{% if user and u.id == user.id %} (você){% endif %}</td>
+      <td>{{ 'administrador' if u.admin else 'usuário' }}</td>
+      <td><form method="post" action="/usuarios/{{ u.id }}/senha" class="acoes">
+        <input type="password" name="senha" autocomplete="new-password" minlength="4" required aria-label="Nova senha de {{ u.name }}" style="max-width:180px">
+        <button class="discreto">Trocar</button></form></td>
+      <td>{% if not user or u.id != user.id %}<form method="post" action="/usuarios/{{ u.id }}/excluir" onsubmit="return confirm('Excluir {{ u.name }}?')"><button class="perigo">Excluir</button></form>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  <form method="post" action="/usuarios" class="acoes" style="margin-top:12px">
+    <input type="text" name="name" placeholder="Nome" required aria-label="Nome do novo usuário">
+    <input type="password" name="senha" placeholder="Senha" autocomplete="new-password" minlength="4" required aria-label="Senha do novo usuário">
+    <label style="font-weight:400"><input type="checkbox" name="admin"> administrador</label>
+    <button>Adicionar usuário</button>
+  </form>
+</section>
+{% endif %}
 
 <section id="ia" class="cartao" style="margin-top:18px">
   <h2>Chave da IA</h2>
@@ -153,6 +185,6 @@
     </tbody></table>
   </details>
   {% endif %}
-  <p class="ajuda">A conta oficial de chamadas e custo fica no painel da Anthropic (console.anthropic.com › Usage).</p>
+  <p class="ajuda">A conta oficial de chamadas e custo fica no painel da Anthropic (platform.claude.com, em Usage).</p>
 </section>
 {% endblock %}
