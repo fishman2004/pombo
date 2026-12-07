@@ -16,11 +16,12 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from .. import analise
 from ..channels import Target
 from ..channels.email import EmailChannel
 from ..channels.whatsapp import normalize_phone
 from ..files import inspect
-from ..models import Contact, Dispatch, EmailList, Schedule, Settings, Snapshot
+from ..models import Analysis, Contact, Dispatch, EmailList, Schedule, Settings, Snapshot
 from ..snapshot import FIELDS as SNAPSHOT_FIELDS, SnapshotError, col_index, parse_columns
 from ..store import Store, new_id
 from ..winsys import set_start_with_windows
@@ -48,6 +49,7 @@ def state_label(i) -> str:
         "falhou": "✖ falhou",
         "desistiu": "⏳ não atualizado",
         "perdido": "⚠ perdido",
+        "pulado": "⏸ não sai hoje",
     }[i.state]
 
 
@@ -79,6 +81,7 @@ def create_app(
     templates.env.globals["WEEKDAYS"] = WEEKDAYS
     templates.env.globals["SNAPSHOT_FIELDS"] = SNAPSHOT_FIELDS
     app.state.previews = {}  # id do envio -> partes da última pré-visualização
+    app.state.ai_client = analise._client  # os testes trocam por um falso
 
     def page(request: Request, name: str, status_code: int = 200, **ctx) -> HTMLResponse:
         reg = store.load()
@@ -97,7 +100,7 @@ def create_app(
     def hoje(request: Request):
         d = today()
         return page(
-            request, "hoje.html", active="hoje", day=d,
+            request, "hoje.html", active="hoje", day=d, all_skipped=store.load().skip_all_on == d,
             items=engine.timeline(d), tomorrow=engine.timeline(d + timedelta(days=1)),
         )
 
@@ -105,6 +108,53 @@ def create_app(
     def enviar_agora(dispatch_id: str, scheduled: str = Form("")):
         engine.send_now(dispatch_id, datetime.fromisoformat(scheduled) if scheduled else None)
         return RedirectResponse("/", status_code=303)
+
+    # ---------- Não enviar hoje ----------
+
+    def back(request: Request, default: str) -> RedirectResponse:
+        # volta para a tela de onde veio o clique (Hoje ou Envios)
+        ref = urlsplit(request.headers.get("referer") or "").path
+        return RedirectResponse(ref if ref in ("/", "/envios") else default, status_code=303)
+
+    @app.post("/envios/{dispatch_id}/pular-hoje")
+    def pular_hoje(request: Request, dispatch_id: str):
+        reg = store.load()
+        for d in reg.dispatches:
+            if d.id == dispatch_id:
+                d.skip_on = today()
+        store.save(reg)
+        return back(request, "/")
+
+    @app.post("/envios/{dispatch_id}/reativar-hoje")
+    def reativar_hoje(request: Request, dispatch_id: str):
+        reg = store.load()
+        for d in reg.dispatches:
+            if d.id == dispatch_id:
+                d.skip_on = None
+        if reg.skip_all_on == today():
+            # reativar um só quando todos estão desativados: os outros ficam desativados
+            for d in reg.dispatches:
+                if d.id != dispatch_id:
+                    d.skip_on = today()
+            reg.skip_all_on = None
+        store.save(reg)
+        return back(request, "/")
+
+    @app.post("/hoje/pular")
+    def pular_tudo(request: Request):
+        reg = store.load()
+        reg.skip_all_on = today()
+        store.save(reg)
+        return back(request, "/")
+
+    @app.post("/hoje/reativar")
+    def reativar_tudo(request: Request):
+        reg = store.load()
+        reg.skip_all_on = None
+        for d in reg.dispatches:
+            d.skip_on = None
+        store.save(reg)
+        return back(request, "/")
 
     # ---------- Envios ----------
 
@@ -114,16 +164,19 @@ def create_app(
                     "whatsapp_contact_ids": [], "whatsapp_group_ids": [], "weekdays": {0, 1, 2, 3, 4},
                     "times": "18:00", "subject": "{arquivos}: {data}",
                     "message": "{saudacao}! Segue o relatório atualizado em {data}.",
-                    "use_bcc": True, "check_freshness": True, "active": True, **snapshot_values(None)}
-        return {**d.model_dump(exclude={"snapshot"}), "files": "\n".join(str(f) for f in d.files),
+                    "use_bcc": True, "check_freshness": True, "active": True, **snapshot_values(None),
+                    **analysis_values(None)}
+        return {**d.model_dump(exclude={"snapshot", "analysis"}), "files": "\n".join(str(f) for f in d.files),
                 "times": ", ".join(t.strftime("%H:%M") for t in d.schedule.times), "weekdays": d.schedule.weekdays,
-                **snapshot_values(d.snapshot)}
+                **snapshot_values(d.snapshot), **analysis_values(d.analysis)}
 
     def envio_form(request: Request, values: dict, status_code: int = 200, **ctx) -> HTMLResponse:
         reg = store.load()
         paths = [p.strip().strip('"') for p in values["files"].splitlines() if p.strip().strip('"')]
         if values.get("sn_on") and values.get("sn_source"):
             paths.append(values["sn_source"])
+        if values.get("an_on") and values.get("an_source"):
+            paths.append(values["an_source"].strip().strip('"'))
         statuses = [inspect(Path(p)) for p in paths]
         return page(request, "envio_form.html", status_code, active="envios", v=values, reg=reg,
                     file_statuses=statuses, **ctx)
@@ -131,7 +184,7 @@ def create_app(
     @app.get("/envios", response_class=HTMLResponse)
     def envios(request: Request):
         reg = store.load()
-        return page(request, "envios.html", active="envios", dispatches=reg.dispatches, reg=reg)
+        return page(request, "envios.html", active="envios", dispatches=reg.dispatches, reg=reg, today=today())
 
     @app.get("/envios/novo", response_class=HTMLResponse)
     def envio_novo(request: Request):
@@ -156,6 +209,7 @@ def create_app(
             "times": f.get("times", ""), "subject": f.get("subject", ""), "message": f.get("message", ""),
             "use_bcc": "use_bcc" in f, "check_freshness": "check_freshness" in f, "active": "active" in f,
             **{k: (f.get(k, "") if k not in SNAPSHOT_BOOLS else k in f) for k in snapshot_values(None)},
+            **{k: (f.get(k, "") if k != "an_on" else k in f) for k in analysis_values(None)},
         }
         errors = []
         if not values["name"]:
@@ -164,6 +218,8 @@ def create_app(
         files = [Path(p.strip().strip('"')) for p in values["files"].splitlines() if p.strip().strip('"')]
         snapshot, snapshot_errors = parse_snapshot(values)
         errors += snapshot_errors
+        analysis, analysis_errors = parse_analysis(values)
+        errors += analysis_errors
         if not files and not values["sn_on"] and not values["message"].strip():
             errors.append("Sem arquivo, o envio manda só o texto: escreva a mensagem.")
         if not any(values[k] for k in ("email_list_ids", "email_contact_ids", "whatsapp_contact_ids", "whatsapp_group_ids")):
@@ -178,13 +234,15 @@ def create_app(
             return envio_form(request, values, 422, errors=errors)
 
         reg = store.load()
+        old = next((x for x in reg.dispatches if x.id == values["id"]), None)
         d = Dispatch(
             id=values["id"] or new_id(), name=values["name"], files=files,
             email_list_ids=values["email_list_ids"], email_contact_ids=values["email_contact_ids"],
             whatsapp_contact_ids=values["whatsapp_contact_ids"], whatsapp_group_ids=values["whatsapp_group_ids"],
             schedule=Schedule(weekdays=values["weekdays"], times=times), subject=values["subject"],
             message=values["message"], use_bcc=values["use_bcc"], check_freshness=values["check_freshness"],
-            active=values["active"], snapshot=snapshot,
+            active=values["active"], snapshot=snapshot, analysis=analysis,
+            skip_on=old.skip_on if old else None,
         )
         reg.dispatches = [x for x in reg.dispatches if x.id != d.id] + [d]
         store.save(reg)
@@ -220,6 +278,16 @@ def create_app(
             return envio_form(request, dispatch_values(d), errors=[f"Não consegui montar o print: {exc}"])
         app.state.previews[dispatch_id] = parts
         return envio_form(request, dispatch_values(d), preview=parts)
+
+    @app.post("/envios/{dispatch_id}/previa-email", response_class=HTMLResponse)
+    def envio_previa_email(request: Request, dispatch_id: str):
+        d = next((x for x in store.load().dispatches if x.id == dispatch_id), None)
+        if d is None:
+            return RedirectResponse("/envios", status_code=303)
+        subject, message, result = engine.preview_email(dispatch_id)
+        return envio_form(request, dispatch_values(d), email_preview={
+            "subject": subject, "message": message, "fonte": result.fonte if result else "",
+            "aviso": result.aviso if result else ""})
 
     @app.get("/envios/{dispatch_id}/previa/{index}.png")
     def envio_previa_imagem(dispatch_id: str, index: int):
@@ -337,7 +405,8 @@ def create_app(
 
     def config_page(request: Request, status_code: int = 200, **ctx) -> HTMLResponse:
         wa_status = whatsapp.status() if whatsapp is not None else "desconectado"
-        return page(request, "configuracoes.html", status_code, active="configuracoes", wa_status=wa_status, **ctx)
+        return page(request, "configuracoes.html", status_code, active="configuracoes", wa_status=wa_status,
+                    ia_key=analise.masked(analise.read_key()), **ctx)
 
     @app.get("/configuracoes", response_class=HTMLResponse)
     def configuracoes(request: Request):
@@ -403,6 +472,7 @@ def create_app(
             max_email_mb=max_mb,
             signature_path=signature_path,
             demo_mode="demo_mode" in f,
+            ai_on_schedule="ai_on_schedule" in f,
             start_with_windows="start_with_windows" in f,
         )
         store.save(reg)
@@ -415,6 +485,15 @@ def create_app(
         if old_history != reg.settings.history_dir:
             notes.append("A nova pasta do histórico vale depois de fechar e abrir o Pombo.")
         return config_page(request, notes=notes)
+
+    @app.post("/configuracoes/ia", response_class=HTMLResponse)
+    def configuracoes_ia(request: Request, chave: str = Form("")):
+        # a chave fica só neste PC (chave-ia.txt na pasta de dados); nunca aparece inteira na tela
+        analise.save_key(chave)
+        if not chave.strip():
+            return config_page(request, notes=["Chave da IA apagada. A análise usa o texto pronto do Pombo."])
+        ok, text = analise.test_key(analise.read_key(), app.state.ai_client)
+        return config_page(request, **({"notes": [text]} if ok else {"errors": [f"Chave salva, mas o teste falhou: {text}"]}))
 
     @app.post("/configuracoes/testar-email", response_class=HTMLResponse)
     def configuracoes_testar_email(request: Request):
@@ -464,6 +543,25 @@ def create_app(
 
 
 SNAPSHOT_BOOLS = {"sn_on", "sn_hide_sundays"}
+
+
+def analysis_values(a: Analysis | None) -> dict:
+    """Os campos da análise na tela (prefixo an_), sempre como texto."""
+    if a is None:
+        return {"an_on": False, "an_source": "", "an_title": "", "an_supervisors": "", "an_suppliers": ""}
+    return {"an_on": True, "an_source": str(a.source), "an_title": a.title,
+            "an_supervisors": "\n".join(a.supervisors), "an_suppliers": "\n".join(a.suppliers)}
+
+
+def parse_analysis(v: dict) -> tuple[Analysis | None, list[str]]:
+    if not v["an_on"]:
+        return None, []
+    source = str(v["an_source"]).strip().strip('"')
+    if not source:
+        return None, ["Análise no e-mail: informe o caminho da base de vendas (8081)."]
+    lines = lambda key: [x.strip() for x in str(v[key]).splitlines() if x.strip()]  # noqa: E731
+    return Analysis(source=Path(source), title=str(v["an_title"]).strip(), supervisors=lines("an_supervisors"),
+                    suppliers=lines("an_suppliers")), []
 
 
 def snapshot_values(sn: Snapshot | None) -> dict:

@@ -110,10 +110,24 @@
     <legend>Funcionamento</legend>
     <label style="font-weight:400"><input type="checkbox" name="start_with_windows" {% if settings.start_with_windows %}checked{% endif %}> Abrir o Pombo junto com o Windows</label>
     <label style="font-weight:400"><input type="checkbox" name="demo_mode" {% if settings.demo_mode %}checked{% endif %}> Modo demonstração (não envia nada de verdade)</label>
+    <label style="font-weight:400"><input type="checkbox" name="ai_on_schedule" {% if settings.ai_on_schedule %}checked{% endif %}> Usar a IA também nos envios agendados (análise no e-mail)</label>
+    <p class="ajuda">Desligado, os envios agendados levam a análise com o texto pronto do Pombo, e a IA escreve só no teste e na pré-visualização.
+      Para a IA vão só porcentagens e contagens, nunca nomes ou valores em reais.</p>
   </fieldset>
 
   <div><button>Salvar</button></div>
 </form>
 
 <form method="post" action="/configuracoes/testar-email" style="margin-top:14px"><button class="discreto">Enviar e-mail de teste para mim</button></form>
+
+<section id="ia" class="cartao" style="margin-top:18px">
+  <h2>Chave da IA</h2>
+  <p class="ajuda">Para a análise personalizada nos e-mails dos acompanhamentos. A chave fica só neste PC (arquivo <code>chave-ia.txt</code> na pasta de dados do Pombo).
+    Sem chave, ou se a IA não responder, a análise sai com o texto pronto do Pombo, com os mesmos números.</p>
+  <p>{% if ia_key %}Chave salva: <code>{{ ia_key }}</code>{% else %}Nenhuma chave salva.{% endif %}</p>
+  <form method="post" action="/configuracoes/ia" class="acoes">
+    <input type="password" name="chave" autocomplete="off" placeholder="cole a chave aqui (vazio apaga)" style="flex:1; min-width:260px" aria-label="Chave da IA">
+    <button>Salvar e testar</button>
+  </form>
+</section>
 {% endblock %}

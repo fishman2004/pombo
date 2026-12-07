@@ -12,7 +12,7 @@ from datetime import datetime, time, timedelta
 from pathlib import Path
 
 from pombo.history import History, Row, run_label
-from pombo.models import Contact, Dispatch, EmailList, Registry, Schedule, Settings, WhatsAppGroup
+from pombo.models import Analysis, Contact, Dispatch, EmailList, Registry, Schedule, Settings, WhatsAppGroup
 from pombo.paths import data_dir
 from pombo.store import Store
 from tools.make_examples import make_examples
@@ -59,6 +59,12 @@ def seed(now: datetime | None = None) -> Path:
             Dispatch(id="base", name="Base 8081 (CSV)", files=[base_csv], email_list_ids=["l1"],
                      schedule=Schedule(weekdays=every_day, times=[hours[2]]),
                      subject="Base 8081 {data}", message="{saudacao}! Base completa em anexo."),
+            # análise personalizada no corpo do e-mail (com a chave da IA, o Claude escreve; sem, texto pronto)
+            Dispatch(id="acomp", name="Acompanhamento da Pasta (demonstração)", email_list_ids=["l1"],
+                     schedule=Schedule(weekdays=every_day, times=[time(18, 30)]),
+                     subject="Acompanhamento da Pasta B: {data}",
+                     message="{saudacao}!\n\nSegue o acompanhamento da pasta atualizado em {data}.\n\n{analise}",
+                     check_freshness=False, analysis=Analysis(source=base_csv, title="Pasta B")),
         ],
     )
     store = Store(base / "cadastro.json")

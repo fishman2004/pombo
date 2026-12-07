@@ -76,3 +76,15 @@ def test_cross_site_post_rejected(tmp_path):
 def test_foreign_host_rejected(tmp_path):
     c, _ = client(tmp_path)
     assert c.get("/", headers={"Host": "rebind.exemplo.com"}).status_code == 400
+
+
+def test_skipped_item_offers_reactivate(tmp_path):
+    c, _ = client(tmp_path, {TODAY: [item(18, 0, "pulado", "desativado só hoje; amanhã volta ao normal")]})
+    html = c.get("/").text
+    assert "não sai hoje" in html and "Reativar hoje" in html and "Enviar agora" not in html
+
+
+def test_scheduled_item_offers_skip(tmp_path):
+    c, _ = client(tmp_path, {TODAY: [item(18, 0, "agendado")]})
+    html = c.get("/").text
+    assert "Não enviar hoje" in html and "Desativar envios de hoje" in html

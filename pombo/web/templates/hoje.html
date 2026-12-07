@@ -16,12 +16,23 @@
       {% if i.detail and i.state != 'enviado' %}<p class="detalhe">{{ i.detail }}</p>{% endif %}
       {% if today and not i.manual %}
       {% set label = {'esperando': 'Enviar mesmo assim', 'desistiu': 'Enviar mesmo assim', 'falhou': 'Tentar de novo', 'parcial': 'Tentar de novo', 'perdido': 'Enviar agora', 'agendado': 'Enviar agora'}.get(i.state) %}
+      <div class="acoes-item">
       {% if label %}
       <form method="post" action="/envios/{{ i.dispatch_id }}/enviar-agora">
         <input type="hidden" name="scheduled" value="{{ i.scheduled.isoformat() }}">
         <button class="{{ 'botao' if i.state != 'agendado' else 'botao discreto' }}">{{ label }}</button>
       </form>
       {% endif %}
+      {% if i.state in ('agendado', 'esperando', 'desistiu') %}
+      <form method="post" action="/envios/{{ i.dispatch_id }}/pular-hoje">
+        <button class="botao discreto">Não enviar hoje</button>
+      </form>
+      {% elif i.state == 'pulado' %}
+      <form method="post" action="/envios/{{ i.dispatch_id }}/reativar-hoje">
+        <button class="botao discreto">Reativar hoje</button>
+      </form>
+      {% endif %}
+      </div>
       {% endif %}
     </div>
   </li>
@@ -31,7 +42,15 @@
 
 {% block main %}
 <section aria-labelledby="h-hoje">
-  <h1 id="h-hoje">Hoje <span class="data">{{ WEEKDAYS[day.weekday()] }}, {{ day.strftime('%d/%m') }}</span></h1>
+  <div class="acoes" style="justify-content: space-between">
+    <h1 id="h-hoje">Hoje <span class="data">{{ WEEKDAYS[day.weekday()] }}, {{ day.strftime('%d/%m') }}</span></h1>
+    {% if all_skipped %}
+    <form method="post" action="/hoje/reativar"><button class="botao">Reativar os envios de hoje</button></form>
+    {% elif items|selectattr('state', 'in', ['agendado', 'esperando', 'desistiu'])|list %}
+    <form method="post" action="/hoje/pular" onsubmit="return confirm('Desativar todos os envios de hoje? Amanhã eles voltam sozinhos.')"><button class="botao discreto">Desativar envios de hoje</button></form>
+    {% endif %}
+  </div>
+  {% if all_skipped %}<div class="avisos" role="status">Os envios de hoje estão desativados. Nada sai pelos horários de hoje; amanhã volta ao normal.</div>{% endif %}
   {% if items %}
     {{ timeline(items, True) }}
   {% else %}

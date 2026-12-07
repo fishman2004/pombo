@@ -26,6 +26,8 @@ Você cadastra uma vez **o quê** (arquivos), **para quem** (listas de e-mail, c
 
 - **Envia no horário**, por e-mail e WhatsApp, com `{saudacao}`, `{data}` e `{arquivos}` preenchidos sozinhos.
 - **Print da planilha com texto calculado**: lê o Excel, separa por supervisor (ou qualquer coluna), desenha a tabela da semana e escreve o texto ("5 vendedores fizeram 5 ou mais", "🔻 os que mais afetam a média"). Um print com legenda por supervisor, sem filtrar e ocultar à mão. [Como usar](docs/mensagens-com-print.md).
+- **Análise personalizada no e-mail** (demonstração com IA): o Pombo lê a 8081, resume o acompanhamento da pasta em porcentagens e o Claude escreve a análise no corpo do e-mail. Sem a chave, sai um texto pronto com os mesmos números. [Como usar](docs/analise-no-email.md).
+- **Não enviar hoje**: um botão por envio, ou um para todos, pula só os envios do dia. No dia seguinte volta tudo ao normal.
 - **Mensagens só de texto** no horário: lembretes e avisos para grupos, sem arquivo.
 - **Nunca manda número velho sem avisar.** Se o arquivo não foi atualizado hoje, ele espera (confere a cada 15 min por até 1 h), depois desiste e **avisa você**, com um botão "Enviar mesmo assim".
 - **Nunca reenvia.** O estado vem do histórico; reiniciar o PC no meio de uma rodada não duplica nada.
@@ -89,6 +91,7 @@ Cria uma pasta separada com envios, contatos e histórico **fictícios**, em mod
 | Documento | Para quem |
 |---|---|
 | [Mensagens com print](docs/mensagens-com-print.md) | Analistas: o PHD e parecidos no automático |
+| [Análise no e-mail e "Não enviar hoje"](docs/analise-no-email.md) | Analistas: a análise escrita pela IA e como pular um dia |
 | [Ganho de tempo](docs/ganho-de-tempo.md) | Gestão: quanto o Pombo economiza, com a conta |
 | [WhatsApp hoje e com investimento](docs/whatsapp-hoje-e-com-investimento.md) | Gestão e TI: automação atual × API oficial da Meta |
 | [Arquitetura](docs/arquitetura.md) | Quem vai manter o código |

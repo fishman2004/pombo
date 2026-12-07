@@ -39,3 +39,7 @@ O primeiro comando não deve encontrar nada. O segundo só pode listar arquivos 
 ## Antes de ligar os envios reais
 
 Apresente o Pombo ao gestor e, se a empresa exigir, à TI. Esta documentação foi escrita para essa conversa.
+
+## IA na análise do e-mail
+
+A análise personalizada (ver [Análise no e-mail](analise-no-email.md)) manda para a API do Claude só um resumo com porcentagens e contagens, sem nome de cliente, de vendedor ou valor em reais. A chave fica em `chave-ia.txt` na pasta de dados do Pombo, nunca no repositório. Nos envios agendados a IA fica desligada até eu ligar em Configurações.
