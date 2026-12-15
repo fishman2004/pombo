@@ -26,7 +26,7 @@ Você cadastra uma vez **o quê** (arquivos), **para quem** (listas de e-mail, c
 
 - **Envia no horário**, por e-mail e WhatsApp, com `{saudacao}`, `{data}` e `{arquivos}` preenchidos sozinhos.
 - **Print da planilha com texto calculado**: lê o Excel, separa por supervisor (ou qualquer coluna), desenha a tabela da semana e escreve o texto ("5 vendedores fizeram 5 ou mais", "🔻 os que mais afetam a média"). Um print com legenda por supervisor, sem filtrar e ocultar à mão. [Como usar](docs/mensagens-com-print.md).
-- **Análise personalizada no e-mail** (demonstração com IA): o Pombo lê a 8081, resume o acompanhamento da pasta em porcentagens e o Claude escreve a análise no corpo do e-mail. Sem a chave, sai um texto pronto com os mesmos números. [Como usar](docs/analise-no-email.md).
+- **Análise personalizada no e-mail** (demonstração com IA): o Pombo lê a 8081, resume o acompanhamento da pasta em porcentagens e a IA escreve a análise no corpo do e-mail. Sem a chave, sai um texto pronto com os mesmos números. [Como usar](docs/analise-no-email.md).
 - **Login**: na primeira vez que abre, o Pombo pede para criar o administrador (nome e senha). Ele cadastra os outros usuários; só ele entra em Configurações.
 - **Temas**: Creme, Branco, Escuro, Preto, Azul-marinho ou Automático (segue o Windows), em Configurações › Aparência.
 - **Não enviar hoje**: um botão por envio, ou um para todos, pula só os envios do dia. No dia seguinte volta tudo ao normal.
@@ -84,7 +84,7 @@ Isso apaga só os usuários (envios, contatos e histórico ficam), e o Pombo vol
 
 ## IA (opcional)
 
-O Pombo funciona sem IA. Com uma chave da API do Claude, ele escreve uma análise personalizada no e-mail dos acompanhamentos; sem a chave, a análise sai com um texto pronto, com os mesmos números. Para a IA vão só porcentagens e contagens, nunca nomes ou valores em reais. O que usa IA, como conseguir uma chave, quanto custa e como ver se está sendo usada: [docs/ia.md](docs/ia.md).
+O Pombo funciona sem IA. Com uma chave de API de IA, ele escreve uma análise personalizada no e-mail dos acompanhamentos; sem a chave, a análise sai com um texto pronto, com os mesmos números. Para a IA vão só porcentagens e contagens, nunca nomes ou valores em reais. O que usa IA, como conseguir uma chave, quanto custa e como ver se está sendo usada: [docs/ia.md](docs/ia.md).
 
 ### Desinstalar
 
