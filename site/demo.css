@@ -1,0 +1,78 @@
+/* Só o que existe na demonstração. O resto do visual é o estilo.css, igual ao do programa. */
+body { padding-bottom: 120px; }
+main:focus { outline: none; }
+[hidden] { display: none !important; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+.idiomas { margin-left: auto; display: flex; gap: 4px; }
+.idiomas button { padding: 5px 10px; border-color: transparent; }
+.idiomas button[aria-pressed="true"] { border-color: var(--linha); background: var(--azul-claro); color: var(--tinta); }
+.demo-faixa { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.titulo-acao { justify-content: space-between; margin-bottom: 20px; }
+.titulo-acao h1 { margin: 0; }
+.estado-enviando { --cor: var(--azul); }
+.estado-enviando .estado { animation: pulsa 1s ease-in-out infinite; }
+@keyframes pulsa { 50% { opacity: .45; } }
+.item.mudou .corpo { animation: chegou .5s ease-out; }
+@keyframes chegou { from { transform: translateX(-6px); opacity: .4; } }
+.acoes-item button { margin-top: 10px; }
+.acoes-item:empty { display: none; }
+td button { padding: 4px 10px; }
+.cartao form.ficha, form.ficha.cartao { gap: 14px; }
+
+/* relógio: a única peça que não existe no programa de verdade */
+.relogio {
+  position: fixed; z-index: 5; left: 50%; bottom: 16px; transform: translateX(-50%);
+  width: min(888px, calc(100% - 32px)); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: 12px 16px; border-radius: 14px; background: var(--azul); color: var(--cartao);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 28%);
+}
+.relogio .hora { font: 700 1.6rem/1 var(--fonte-numeros); }
+.relogio p { flex: 1 1 220px; margin: 0; font-size: .93rem; line-height: 1.35; }
+.relogio div { display: flex; flex-wrap: wrap; gap: 8px; }
+.relogio button { background: var(--cartao); color: var(--azul); border-color: var(--cartao); }
+.relogio button.leve { background: transparent; color: var(--cartao); }
+.relogio button:focus-visible { outline-color: var(--cartao); }
+
+dialog {
+  width: min(620px, calc(100% - 24px)); max-height: calc(100dvh - 40px); overflow: auto; padding: 0;
+  border: 1px solid var(--linha); border-radius: 14px; background: var(--papel); color: var(--tinta);
+}
+dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.janela { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px; }
+.janela h2 { margin: 0; text-transform: none; letter-spacing: 0; color: var(--tinta); font-size: 1.3rem; }
+.janela h3 { margin: 4px 0 0; font-size: 1rem; }
+.janela .ajuda { margin: 0; }
+.mensagem { white-space: pre-wrap; overflow-wrap: anywhere; }
+.email-previa p { margin: 0 0 10px; color: var(--tinta); }
+.anexos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.anexos span { font-size: .87rem; padding: 3px 10px; border: 1px solid var(--linha); border-radius: 8px; overflow-wrap: anywhere; }
+.balao { animation: none; max-width: 100%; }
+.balao .anexos { margin: 4px; }
+.balao .anexos span { border-color: rgb(255 255 255 / 30%); }
+
+/* print da planilha, nas cores que o Pombo usa na imagem */
+.planilha { overflow-x: auto; border-radius: 8px; background: #fff; }
+.planilha table { font-size: .8rem; color: #1b1b1b; }
+.planilha th { background: #0b2a3a; color: #fff; text-align: center; padding: 6px 8px; letter-spacing: 0; }
+.planilha td { padding: 4px 8px; border-color: #e6e6e6; white-space: nowrap; }
+.planilha td.d { text-align: center; font-weight: 700; }
+.planilha .bom { background: #c9efd1; color: #1c6b33; }
+.planilha .medio { background: #fde3cf; color: #b4500b; }
+.planilha .zero { background: #fde2e4; color: #c65a66; }
+
+.lista-ajustes { margin: 6px 0 0; padding-left: 20px; }
+.lista-ajustes li { margin: 6px 0; }
+
+@media (max-width: 760px) {
+  .topo nav { order: 1; width: 100%; }
+  .topo nav a { padding: 8px 10px; }
+}
+@media (max-width: 560px) {
+  body { padding-bottom: 150px; }
+  .faixa { padding: 8px 16px; font-size: .9rem; }
+  .relogio { bottom: 8px; width: calc(100% - 16px); padding: 10px 12px; gap: 8px 12px; }
+  .relogio p { order: 1; flex-basis: 100%; font-size: .87rem; }
+  .relogio div { margin-left: auto; justify-content: flex-end; flex: 1; gap: 6px; }
+  .relogio button { padding: 7px 10px; font-size: .9rem; }
+  .relogio .hora { font-size: 1.35rem; }
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pombo · demonstração</title>
+  <meta name="description" content="Demonstração do Pombo, que envia relatórios por e-mail e WhatsApp no horário certo. Dados fictícios: nada é enviado.">
+  <meta property="og:title" content="Pombo · demonstração">
+  <meta property="og:description" content="Veja relatórios saindo sozinhos por e-mail e WhatsApp, com dados fictícios.">
+  <link rel="icon" href="pombo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header class="topo" id="topo"></header>
+  <div class="faixa faixa-info demo-faixa" id="faixa" role="status"></div>
+  <main id="tela" tabindex="-1"></main>
+  <aside class="relogio" id="relogio"></aside>
+  <dialog id="janela"></dialog>
+  <p class="so-leitor" id="aviso" role="status" aria-live="polite"></p>
+  <noscript><p class="faixa">Ative o JavaScript para ver a demonstração. / Please enable JavaScript to view the demo.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>
