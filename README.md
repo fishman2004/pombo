@@ -15,6 +15,11 @@ Envia planilhas por e-mail e WhatsApp no horário certo, só quando o arquivo fo
 </p>
 
 <p align="center">
+  <strong><a href="https://pombo-two.vercel.app/">▶ Testar no navegador</a></strong> · <a href="https://pombo-two.vercel.app/?lang=en">Live demo in English</a><br>
+  <sub>Demonstração com dados fictícios: não precisa instalar nada.</sub>
+</p>
+
+<p align="center">
   <img src="docs/imagens/tela-hoje.jpg" width="760" alt="Tela Hoje do Pombo: linha do tempo com os envios do dia e o status de cada um">
 </p>
 
@@ -79,7 +84,9 @@ Primeira vez num PC novo? Siga [docs/primeiro-uso.md](docs/primeiro-uso.md).
 
 ### Quer só ver funcionando?
 
-Dois cliques em **`Demo.exe`**. O Pombo de demonstração abre em `http://127.0.0.1:8766`, com envios, contatos e histórico **fictícios**, em modo demonstração (nada é enviado de verdade). Ele usa outra pasta (`%LOCALAPPDATA%\Pombo-demo`) e outra porta, então abre junto com o Pombo de verdade sem mexer nele. O envio "Acompanhamento da Pasta (demonstração)" mostra a análise feita com a Chave API IA: abra em **Envios** e clique em **Pré-visualizar o e-mail**. Para começar do zero, feche o Pombo da demonstração e apague a pasta `Pombo-demo`.
+O jeito mais rápido é a [demonstração no navegador](https://pombo-two.vercel.app/): as telas do Pombo com um relógio que você avança para ver os envios saírem. O código dela está em [`site/`](site/).
+
+Para ver o programa completo no seu PC, dois cliques em **`Demo.exe`**. O Pombo de demonstração abre em `http://127.0.0.1:8766`, com envios, contatos e histórico **fictícios**, em modo demonstração (nada é enviado de verdade). Ele usa outra pasta (`%LOCALAPPDATA%\Pombo-demo`) e outra porta, então abre junto com o Pombo de verdade sem mexer nele. O envio "Acompanhamento da Pasta (demonstração)" mostra a análise feita com a Chave API IA: abra em **Envios** e clique em **Pré-visualizar o e-mail**. Para começar do zero, feche o Pombo da demonstração e apague a pasta `Pombo-demo`.
 
 ### Esqueci a senha
 
