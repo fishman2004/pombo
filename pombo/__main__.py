@@ -1,4 +1,4 @@
-"""Ponto de entrada: `python -m pombo` (é o que o iniciar.bat chama)."""
+"""Ponto de entrada: `python -m pombo` (é o que o Pombo.exe chama)."""
 
 import logging
 import os
@@ -14,7 +14,7 @@ from pathlib import Path
 from .engine import Engine
 from .paths import data_dir
 
-PORT = int(os.environ.get("POMBO_PORTA") or 8765)  # o demo.bat usa 8766 para abrir junto com o de verdade
+PORT = int(os.environ.get("POMBO_PORTA") or 8765)  # o Demo.exe usa 8766 para abrir junto com o de verdade
 DEMO = os.environ.get("POMBO_DEMO") == "1"
 TICK_SECONDS = 30
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -44,7 +44,7 @@ def _setup_logging() -> None:
 def server_config(app):
     import uvicorn
 
-    # log_config=None: aberto pelo pythonw (iniciar.bat) não existe console,
+    # log_config=None: aberto pelo pythonw (Pombo.exe) não existe console,
     # e a configuração de log padrão do uvicorn quebra sem ele
     return uvicorn.Config(app, log_level="warning", log_config=None)
 

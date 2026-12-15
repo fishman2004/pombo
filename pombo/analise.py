@@ -324,7 +324,7 @@ def explain(exc: Exception) -> str:
     try:
         import anthropic
     except ImportError:
-        return "A biblioteca da API de IA não está instalada: rode o instalar.bat de novo."
+        return "A biblioteca da API de IA não está instalada: rode o Instalar.exe de novo."
     if isinstance(exc, anthropic.AuthenticationError):
         return "A chave foi recusada (vencida ou inválida)."
     if isinstance(exc, anthropic.PermissionDeniedError):

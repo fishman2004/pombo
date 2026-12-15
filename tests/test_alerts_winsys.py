@@ -45,7 +45,7 @@ def test_start_with_windows_creates_and_removes(tmp_path, monkeypatch):
     winsys.set_start_with_windows(True, project)
     f = winsys.startup_file()
     assert f == tmp_path / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup" / "Pombo.cmd"
-    assert f.read_text(encoding="oem").strip() == 'start "" /min "C:\\Pombo\\iniciar.bat"'
+    assert f.read_text(encoding="oem").strip() == 'start "" /min "C:\\Pombo\\scripts\\iniciar.bat"'
     winsys.set_start_with_windows(False, project)
     assert not f.exists()
 

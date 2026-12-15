@@ -50,4 +50,4 @@ O Pombo usa o **Claude Opus 5.5** com esforço baixo. Cada análise manda um res
 
 ## Onde fica a chave
 
-Só no PC: no arquivo `chave-ia.txt`, dentro da pasta de dados do Pombo (`%LOCALAPPDATA%\Pombo`). Também vale a variável de ambiente `ANTHROPIC_API_KEY`. Na tela aparecem só o começo e o fim dela. Ela nunca vai para o GitHub, para o histórico ou para o registro de uso. Salvar a chave em branco apaga o arquivo. O `desinstalar.bat` apaga a chave junto com os dados, se eu escolher apagar.
+Só no PC: no arquivo `chave-ia.txt`, dentro da pasta de dados do Pombo (`%LOCALAPPDATA%\Pombo`). Também vale a variável de ambiente `ANTHROPIC_API_KEY`. Na tela aparecem só o começo e o fim dela. Ela nunca vai para o GitHub, para o histórico ou para o registro de uso. Salvar a chave em branco apaga o arquivo. O `Desinstalar.exe` apaga a chave junto com os dados, se eu escolher apagar.

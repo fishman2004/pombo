@@ -19,7 +19,7 @@ No envio do acompanhamento da pasta, o Pombo pode escrever uma análise no corpo
 
 ### Como ligar
 
-1. Rode o `instalar.bat` de novo (ele instala a biblioteca da API de IA).
+1. Rode o `Instalar.exe` de novo (ele instala a biblioteca da API de IA).
 2. Em **Configurações › Chave API IA**, cole a chave e clique em **Salvar e testar**. O Pombo faz uma chamada mínima e diz se a chave funcionou ou por que foi recusada.
 3. No envio, abra **Análise personalizada no e-mail**, marque a caixa e preencha:
    - **Base de vendas**: o caminho da 8081 (CSV ou Excel).
@@ -28,7 +28,7 @@ No envio do acompanhamento da pasta, o Pombo pode escrever uma análise no corpo
 4. Na mensagem, coloque `{analise}` onde a análise deve entrar. Sem o campo, ela vai no fim do e-mail. No WhatsApp ela não vai.
 5. Clique em **Pré-visualizar o e-mail** para ver o texto, ou em **Enviar teste só para mim** para receber no seu e-mail.
 
-Para ver sem mexer em nada de verdade, dê dois cliques em `demo.bat`: ele já vem com o envio "Acompanhamento da Pasta (demonstração)", usando uma 8081 fictícia. A demonstração tem a própria pasta de dados, então a chave precisa ser colada também nas Configurações dela.
+Para ver sem mexer em nada de verdade, dê dois cliques em `Demo.exe`: ele já vem com o envio "Acompanhamento da Pasta (demonstração)", usando uma 8081 fictícia. A demonstração tem a própria pasta de dados, então a chave precisa ser colada também nas Configurações dela.
 
 ### Como saber se a Chave API IA está sendo usada
 

@@ -5,3 +5,4 @@
 *.png binary
 *.csv -text
 *.ico binary
+*.exe binary

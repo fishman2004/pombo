@@ -8,7 +8,7 @@
 Envia planilhas por e-mail e WhatsApp no horário certo, só quando o arquivo foi atualizado, e registra tudo.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-1.0.0-2f6f9f" alt="Versão 1.0.0">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.1.0-2f6f9f" alt="Versão 1.1.0">
   <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB?logo=python&logoColor=white" alt="Python 3.12 %7C 3.13">
   <img src="https://img.shields.io/badge/Windows-sem%20administrador-0078D4" alt="Windows, sem administrador">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-2e8b57" alt="Licença MIT"></a>
@@ -71,15 +71,15 @@ Detalhes em [docs/arquitetura.md](docs/arquitetura.md).
 
 1. Instale o **Python 3.12 ou 3.13** marcando **"Install for me only"** (não precisa de admin). Versões mais novas podem ainda não ter todas as bibliotecas prontas. [Passo a passo](docs/instalacao.md).
 2. Baixe este projeto: botão verde **Code › Download ZIP** e extraia.
-3. Dois cliques em **`instalar.bat`**. Ele também cria o atalho **Pombo**, com ícone, na Área de Trabalho.
-4. Dois cliques no atalho (ou em **`iniciar.bat`**). O Pombo abre no navegador e pede para **criar o administrador** (nome e senha).
+3. Dois cliques em **`Instalar.exe`** ([e se o Windows avisar ou a empresa bloquear?](docs/instalacao.md#os-arquivos-da-pasta)). Ele também cria o atalho **Pombo**, com ícone, na Área de Trabalho.
+4. Dois cliques no atalho (ou em **`Pombo.exe`**). O Pombo abre no navegador e pede para **criar o administrador** (nome e senha).
 5. Em **Configurações**: seu e-mail de envio, QR code do WhatsApp e "Abrir com o Windows".
 
 Primeira vez num PC novo? Siga [docs/primeiro-uso.md](docs/primeiro-uso.md).
 
 ### Quer só ver funcionando?
 
-Dois cliques em **`demo.bat`**. O Pombo de demonstração abre em `http://127.0.0.1:8766`, com envios, contatos e histórico **fictícios**, em modo demonstração (nada é enviado de verdade). Ele usa outra pasta (`%LOCALAPPDATA%\Pombo-demo`) e outra porta, então abre junto com o Pombo de verdade sem mexer nele. O envio "Acompanhamento da Pasta (demonstração)" mostra a análise feita com a Chave API IA: abra em **Envios** e clique em **Pré-visualizar o e-mail**. Para começar do zero, feche o Pombo da demonstração e apague a pasta `Pombo-demo`.
+Dois cliques em **`Demo.exe`**. O Pombo de demonstração abre em `http://127.0.0.1:8766`, com envios, contatos e histórico **fictícios**, em modo demonstração (nada é enviado de verdade). Ele usa outra pasta (`%LOCALAPPDATA%\Pombo-demo`) e outra porta, então abre junto com o Pombo de verdade sem mexer nele. O envio "Acompanhamento da Pasta (demonstração)" mostra a análise feita com a Chave API IA: abra em **Envios** e clique em **Pré-visualizar o e-mail**. Para começar do zero, feche o Pombo da demonstração e apague a pasta `Pombo-demo`.
 
 ### Esqueci a senha
 
@@ -97,7 +97,7 @@ O Pombo funciona completo sem nenhuma chave. Com uma Chave API IA, ele escreve u
 
 ### Desinstalar
 
-Dois cliques em **`desinstalar.bat`**. Ele fecha o Pombo, tira do "abrir com o Windows", remove o atalho, pergunta o que fazer com os dados (manter, guardar uma cópia na Área de Trabalho e apagar, ou apagar sem cópia) e apaga os arquivos do programa. A pasta do histórico na rede, se houver, nunca é apagada.
+Dois cliques em **`Desinstalar.exe`**. Ele fecha o Pombo, tira do "abrir com o Windows", remove o atalho, pergunta o que fazer com os dados (manter, guardar uma cópia na Área de Trabalho e apagar, ou apagar sem cópia) e apaga os arquivos do programa. A pasta do histórico na rede, se houver, nunca é apagada.
 
 ## Documentação
 

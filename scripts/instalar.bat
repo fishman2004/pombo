@@ -1,7 +1,7 @@
 @echo off
 rem Instala o Pombo nesta pasta. Nao precisa de administrador.
 setlocal EnableExtensions EnableDelayedExpansion
-cd /d "%~dp0"
+cd /d "%~dp0.."
 echo.
 echo  Instalando o Pombo...
 echo.
@@ -46,10 +46,16 @@ if errorlevel 1 (
   exit /b 1
 )
 
-rem atalho com icone na Area de Trabalho (se falhar, o iniciar.bat continua valendo)
+rem se o Pombo ja abria com o Windows, aponta para o lugar novo
+if exist "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Pombo.cmd" ".venv\Scripts\python.exe" -c "from pathlib import Path; from pombo.winsys import set_start_with_windows; set_start_with_windows(True, Path(r'%CD%'))"
+
+rem versoes antigas deixavam os .bat na pasta principal; agora eles ficam em scripts
+for %%F in (iniciar.bat instalar.bat demo.bat desinstalar.bat) do if exist "%%F" del /f /q "%%F"
+
+rem atalho na Area de Trabalho (se falhar, o Pombo.exe continua valendo)
 ".venv\Scripts\python.exe" -m pombo.atalho criar
 
 echo.
-echo  Pronto! Agora de dois cliques no atalho Pombo da Area de Trabalho (ou em iniciar.bat)
+echo  Pronto! Agora de dois cliques no atalho Pombo da Area de Trabalho (ou no Pombo.exe)
 echo.
 pause

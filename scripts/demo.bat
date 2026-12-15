@@ -1,9 +1,9 @@
 @echo off
 rem Abre o Pombo em modo demonstracao: envios, contatos e historico ficticios, nada e enviado de verdade.
 rem Usa outra pasta de dados (%LOCALAPPDATA%\Pombo-demo) e outra porta (8766): nao mexe no Pombo de verdade.
-cd /d "%~dp0"
+cd /d "%~dp0.."
 if not exist ".venv\Scripts\pythonw.exe" (
-  echo  O Pombo ainda nao foi instalado. Rode instalar.bat primeiro.
+  echo  O Pombo ainda nao foi instalado. Abra o Instalar.exe primeiro.
   pause
   exit /b 1
 )
