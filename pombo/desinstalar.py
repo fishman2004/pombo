@@ -63,7 +63,7 @@ def external_history(data: Path) -> Path | None:
 
 
 def make_backup_zip(data: Path, dest_dir: Path, now: datetime) -> Path:
-    """Um .zip com tudo da pasta dos dados (cadastro, histórico local, assinatura, chave da IA)."""
+    """Um .zip com tudo da pasta dos dados (cadastro, histórico local, assinatura, Chave API IA)."""
     if not data.is_dir():
         raise FileNotFoundError(f"A pasta dos dados não existe: {data}")
     dest_dir.mkdir(parents=True, exist_ok=True)

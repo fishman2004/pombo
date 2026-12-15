@@ -640,7 +640,7 @@ def create_app(
         # a chave fica só neste PC (chave-ia.txt na pasta de dados); nunca aparece inteira na tela
         analise.save_key(chave)
         if not chave.strip():
-            return config_page(request, notes=["Chave da IA apagada. A análise usa o texto pronto do Pombo."])
+            return config_page(request, notes=["Chave API IA apagada. A análise usa o texto pronto do Pombo."])
         ok, text = analise.test_key(analise.read_key(), app.state.ai_client)
         return config_page(request, **({"notes": [text]} if ok else {"errors": [f"Chave salva, mas o teste falhou: {text}"]}))
 

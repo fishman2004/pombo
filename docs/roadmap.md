@@ -1,10 +1,12 @@
 # Roadmap
 
+O Pombo está finalizado para o uso a que se propõe. O que aparece como "próximos passos" são ideias para quando houver necessidade, sem data.
+
 ```mermaid
 flowchart LR
-    F1[1. Envio automático<br><b>pronto</b>] --> F2[2. Atualização automática<br>dos Excels]
+    F1[1. Envio automático<br><b>pronto</b>] --> F2[2. Atualização automática<br>dos Excels<br><b>pronta, em outro projeto</b>]
     F2 --> F3[3. Power BI]
-    F1 --> F4[4. Painel da equipe<br>e hub na TV]
+    F1 --> F4[4. Hub na TV<br><b>pronto, em outro projeto</b>]
     F2 --> F4
 ```
 
@@ -29,7 +31,9 @@ Próximos passos, do mais útil para o menos:
    formatação que o desenho do Pombo não reproduz.
 7. **Agendamento por data** (dia 10 do mês, último dia útil) além de dias da semana.
 
-## Fase 2: Atualização automática dos Excels
+## Fase 2: Atualização automática dos Excels ✅ (em outro projeto)
+
+Quem faz isso é o [AtualizaPF](https://github.com/fishman2004/Atualiza_PF), um programa separado que abre, atualiza e salva as planilhas no horário. Os dois trabalham pela pasta: o AtualizaPF salva o arquivo, e o Pombo vê que ele foi atualizado e envia. A ideia original era:
 
 Hoje os relatórios usam planilhas com consultas ligadas aos dados extraídos do ERP (Winthor, rotina 8081) e do BI (TARGIT). Antes de enviar, o Pombo poderia:
 
@@ -43,7 +47,9 @@ Hoje os relatórios usam planilhas com consultas ligadas aos dados extraídos do
 
 A base CSV da rotina 8081 (vendas por RCA, supervisor, cliente, produto, fornecedor) é o formato ideal para o Power BI. O histórico do Pombo também é CSV e pode virar um painel de "quem recebeu o quê, e quando".
 
-## Fase 4: Painel da equipe → Hub "API" (Analistas da Polybalas Integrados)
+## Fase 4: Painel da equipe ✅ (em outro projeto)
+
+Virou o [Hub dos Analistas](https://github.com/fishman2004/hub-analistas). A ideia original era:
 
 Um app na **TV da sala dos analistas** mostrando, por analista:
 
@@ -54,4 +60,4 @@ Um app na **TV da sala dos analistas** mostrando, por analista:
 
 Cada analista monta o próprio perfil e escolhe o que aparece.
 
-**O que já está pronto para isso:** o histórico do Pombo pode ficar numa **pasta de rede compartilhada** (Configurações › Pasta do histórico), um arquivo por analista. O hub só precisa ler esses CSVs. Não é preciso servidor nem banco de dados para começar.
+**Como os dois se ligam:** o histórico do Pombo fica numa **pasta de rede compartilhada** (Configurações › Pasta do histórico), um arquivo por analista. O Hub só lê esses CSVs, sem escrever neles.

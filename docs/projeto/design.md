@@ -1,6 +1,6 @@
 # Sistema de Envio — Documento de Design
 
-**Data:** 18/10/2026 · **Autor:** Kayo Ibiapino (analista de dados, Polybalas) · **Status:** aguardando aprovação
+**Data:** 18/10/2026 · **Autor:** Kayo Ibiapino (analista de dados, Polybalas) · **Status:** construído
 
 > Legenda: o que o Kayo decidiu está escrito como decisão. O que foi escolha técnica está marcado com **[escolha técnica]** e pode ser contestado.
 
@@ -142,7 +142,7 @@ Uma chave na configuração faz o programa executar tudo (agendar, checar, monta
 
 ## 6. Telas
 
-Escolha do Kayo: **a tela principal é a linha do tempo do dia** (ver rascunho em `.superpowers/brainstorm/`).
+Escolha do Kayo: **a tela principal é a linha do tempo do dia**.
 
 1. **Hoje (principal):** horários do dia em ordem, com o status de cada envio: ✔ enviado (hora, quantos destinatários), ⏳ esperando atualização (até que horas), ✖ falhou (motivo), ○ agendado, ⚠ perdido. Botões de contexto: "Enviar mesmo assim", "Tentar de novo", "Enviar agora". Mostra também o que vem amanhã.
 2. **Envios:** lista + formulário de cadastro (seção 5.1), com "Enviar teste só para mim".
@@ -165,7 +165,6 @@ Interface em **português**.
 | Senha do e-mail | Gerenciador de Credenciais do Windows | Não |
 | Relatórios reais | onde já estão hoje (o programa só lê) | Não |
 
-O `.gitignore` também cobre `.superpowers/`, a pasta de rascunhos visuais.
 
 ### 7.1 Histórico de envios: o contrato com o futuro
 Um arquivo **CSV** por analista por mês, ex.: `historico/kayo/2026-10.csv` **[escolha técnica]**. É CSV porque o chefe pode abrir no Excel, o Power BI lê direto e vários PCs podem gravar cada um no seu arquivo dentro de uma pasta de rede, sem banco de dados. Codificação UTF-8 com BOM, para o Excel abrir os acentos certos.

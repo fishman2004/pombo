@@ -46,7 +46,10 @@ if errorlevel 1 (
   exit /b 1
 )
 
+rem atalho com icone na Area de Trabalho (se falhar, o iniciar.bat continua valendo)
+".venv\Scripts\python.exe" -m pombo.atalho criar
+
 echo.
-echo  Pronto! Agora de dois cliques em iniciar.bat
+echo  Pronto! Agora de dois cliques no atalho Pombo da Area de Trabalho (ou em iniciar.bat)
 echo.
 pause

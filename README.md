@@ -8,8 +8,17 @@
 Envia planilhas por e-mail e WhatsApp no horário certo, só quando o arquivo foi atualizado, e registra tudo.</p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-1.0.0-2f6f9f" alt="Versão 1.0.0">
+  <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB?logo=python&logoColor=white" alt="Python 3.12 %7C 3.13">
+  <img src="https://img.shields.io/badge/Windows-sem%20administrador-0078D4" alt="Windows, sem administrador">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-2e8b57" alt="Licença MIT"></a>
+</p>
+
+<p align="center">
   <img src="docs/imagens/tela-hoje.jpg" width="760" alt="Tela Hoje do Pombo: linha do tempo com os envios do dia e o status de cada um">
 </p>
+
+> **Estado:** finalizado e em uso no dia a dia. Novas versões saem quando houver necessidade.
 
 ---
 
@@ -26,7 +35,7 @@ Você cadastra uma vez **o quê** (arquivos), **para quem** (listas de e-mail, c
 
 - **Envia no horário**, por e-mail e WhatsApp, com `{saudacao}`, `{data}` e `{arquivos}` preenchidos sozinhos.
 - **Print da planilha com texto calculado**: lê o Excel, separa por supervisor (ou qualquer coluna), desenha a tabela da semana e escreve o texto ("5 vendedores fizeram 5 ou mais", "🔻 os que mais afetam a média"). Um print com legenda por supervisor, sem filtrar e ocultar à mão. [Como usar](docs/mensagens-com-print.md).
-- **Análise personalizada no e-mail** (demonstração com IA): o Pombo lê a 8081, resume o acompanhamento da pasta em porcentagens e a IA escreve a análise no corpo do e-mail. Sem a chave, sai um texto pronto com os mesmos números. [Como usar](docs/analise-no-email.md).
+- **Análise personalizada no e-mail** (demonstração com Chave API IA): o Pombo lê a 8081, resume o acompanhamento da pasta em porcentagens e a IA escreve a análise no corpo do e-mail. Sem a chave, sai um texto pronto com os mesmos números. [Como usar](docs/analise-no-email.md).
 - **Login**: na primeira vez que abre, o Pombo pede para criar o administrador (nome e senha). Ele cadastra os outros usuários; só ele entra em Configurações.
 - **Temas**: Creme, Branco, Escuro, Preto, Azul-marinho ou Automático (segue o Windows), em Configurações › Aparência.
 - **Não enviar hoje**: um botão por envio, ou um para todos, pula só os envios do dia. No dia seguinte volta tudo ao normal.
@@ -34,7 +43,7 @@ Você cadastra uma vez **o quê** (arquivos), **para quem** (listas de e-mail, c
 - **Nunca manda número velho sem avisar.** Se o arquivo não foi atualizado hoje, ele espera (confere a cada 15 min por até 1 h), depois desiste e **avisa você**, com um botão "Enviar mesmo assim".
 - **Nunca reenvia.** O estado vem do histórico; reiniciar o PC no meio de uma rodada não duplica nada.
 - **Tenta de novo** quando a rede falha (3 vezes, a cada 5 min) e avisa se não conseguir.
-- **Histórico em CSV** por analista e por mês: abre no Excel, entra no Power BI e alimenta o futuro painel da equipe.
+- **Histórico em CSV** por analista e por mês: abre no Excel, entra no Power BI e aparece na TV da sala pelo [Hub dos Analistas](https://github.com/fishman2004/hub-analistas).
 - **Modo demonstração**: faz tudo, menos enviar de verdade.
 - **Roda sem administrador** no PC do trabalho: dois cliques para instalar, dois para abrir.
 
@@ -53,7 +62,7 @@ flowchart LR
     C -- sim --> F[Canal de WhatsApp<br>peça trocável]
     E --> G[(Histórico CSV)]
     F --> G
-    G -. futuro .-> H[Painel da equipe<br>e hub na TV]
+    G -. pasta de rede .-> H[Hub dos Analistas<br>na TV da sala]
 ```
 
 Detalhes em [docs/arquitetura.md](docs/arquitetura.md).
@@ -62,15 +71,15 @@ Detalhes em [docs/arquitetura.md](docs/arquitetura.md).
 
 1. Instale o **Python 3.12 ou 3.13** marcando **"Install for me only"** (não precisa de admin). Versões mais novas podem ainda não ter todas as bibliotecas prontas. [Passo a passo](docs/instalacao.md).
 2. Baixe este projeto: botão verde **Code › Download ZIP** e extraia.
-3. Dois cliques em **`instalar.bat`**.
-4. Dois cliques em **`iniciar.bat`**. O Pombo abre no navegador e pede para **criar o administrador** (nome e senha).
+3. Dois cliques em **`instalar.bat`**. Ele também cria o atalho **Pombo**, com ícone, na Área de Trabalho.
+4. Dois cliques no atalho (ou em **`iniciar.bat`**). O Pombo abre no navegador e pede para **criar o administrador** (nome e senha).
 5. Em **Configurações**: seu e-mail de envio, QR code do WhatsApp e "Abrir com o Windows".
 
 Primeira vez num PC novo? Siga [docs/primeiro-uso.md](docs/primeiro-uso.md).
 
 ### Quer só ver funcionando?
 
-Dois cliques em **`demo.bat`**. O Pombo de demonstração abre em `http://127.0.0.1:8766`, com envios, contatos e histórico **fictícios**, em modo demonstração (nada é enviado de verdade). Ele usa outra pasta (`%LOCALAPPDATA%\Pombo-demo`) e outra porta, então abre junto com o Pombo de verdade sem mexer nele. O envio "Acompanhamento da Pasta (demonstração)" mostra a análise da IA: abra em **Envios** e clique em **Pré-visualizar o e-mail**. Para começar do zero, feche o Pombo da demonstração e apague a pasta `Pombo-demo`.
+Dois cliques em **`demo.bat`**. O Pombo de demonstração abre em `http://127.0.0.1:8766`, com envios, contatos e histórico **fictícios**, em modo demonstração (nada é enviado de verdade). Ele usa outra pasta (`%LOCALAPPDATA%\Pombo-demo`) e outra porta, então abre junto com o Pombo de verdade sem mexer nele. O envio "Acompanhamento da Pasta (demonstração)" mostra a análise feita com a Chave API IA: abra em **Envios** e clique em **Pré-visualizar o e-mail**. Para começar do zero, feche o Pombo da demonstração e apague a pasta `Pombo-demo`.
 
 ### Esqueci a senha
 
@@ -82,27 +91,27 @@ Se o administrador esquecer a senha: feche o Pombo e, no Prompt de Comando, na p
 
 Isso apaga só os usuários (envios, contatos e histórico ficam), e o Pombo volta a pedir o administrador.
 
-## IA (opcional)
+## Chave API IA (opcional)
 
-O Pombo funciona sem IA. Com uma chave de API de IA, ele escreve uma análise personalizada no e-mail dos acompanhamentos; sem a chave, a análise sai com um texto pronto, com os mesmos números. Para a IA vão só porcentagens e contagens, nunca nomes ou valores em reais. O que usa IA, como conseguir uma chave, quanto custa e como ver se está sendo usada: [docs/ia.md](docs/ia.md).
+O Pombo funciona completo sem nenhuma chave. Com uma Chave API IA, ele escreve uma análise personalizada no e-mail dos acompanhamentos; sem a chave, a análise sai com um texto pronto, com os mesmos números. Para a API de IA vão só porcentagens e contagens, nunca nomes ou valores em reais. O que usa a Chave API IA, como conseguir uma chave, quanto custa e como ver se está sendo usada: [docs/ia.md](docs/ia.md).
 
 ### Desinstalar
 
-Dois cliques em **`desinstalar.bat`**. Ele fecha o Pombo, tira do "abrir com o Windows", pergunta o que fazer com os dados (manter, guardar uma cópia na Área de Trabalho e apagar, ou apagar sem cópia) e apaga os arquivos do programa. A pasta do histórico na rede, se houver, nunca é apagada.
+Dois cliques em **`desinstalar.bat`**. Ele fecha o Pombo, tira do "abrir com o Windows", remove o atalho, pergunta o que fazer com os dados (manter, guardar uma cópia na Área de Trabalho e apagar, ou apagar sem cópia) e apaga os arquivos do programa. A pasta do histórico na rede, se houver, nunca é apagada.
 
 ## Documentação
 
 | Documento | Para quem |
 |---|---|
 | [Mensagens com print](docs/mensagens-com-print.md) | Analistas: o PHD e parecidos no automático |
-| [IA no Pombo](docs/ia.md) | Todos: o que usa IA, como conseguir uma chave, custo e privacidade |
+| [Chave API IA no Pombo](docs/ia.md) | Todos: o que usa a Chave API IA, como conseguir uma chave, custo e privacidade |
 | [Análise no e-mail e "Não enviar hoje"](docs/analise-no-email.md) | Analistas: a análise escrita pela IA e como pular um dia |
 | [Ganho de tempo](docs/ganho-de-tempo.md) | Gestão: quanto o Pombo economiza, com a conta |
 | [WhatsApp hoje e com investimento](docs/whatsapp-hoje-e-com-investimento.md) | Gestão e TI: automação atual × API oficial da Meta |
 | [Arquitetura](docs/arquitetura.md) | Quem vai manter o código |
 | [Segurança e dados](docs/seguranca-e-dados.md) | TI: onde fica cada coisa, o que nunca sai do PC |
 | [Limitações](docs/limitacoes.md) | Todos: o que o Pombo não faz (ainda) |
-| [Roadmap](docs/roadmap.md) | Próximas fases, até o hub da equipe na TV |
+| [Roadmap](docs/roadmap.md) | O que está pronto e as ideias para depois |
 | [Decisões técnicas](docs/decisoes.md) | Por que cada escolha foi feita |
 
 ## Para desenvolvedores
@@ -113,13 +122,24 @@ Dois cliques em **`desinstalar.bat`**. Ele fecha o Pombo, tira do "abrir com o W
 ```
 
 Python 3.12 ou 3.13 · FastAPI · Jinja2 · neonize (WhatsApp) · smtplib · keyring · openpyxl · Pillow · pytest.
-Mais de 100 testes automáticos cobrem as regras que mais podem errar: horários, arquivo atualizado, novas tentativas, envio perdido e "nunca reenviar".
-O desenho completo está em [docs/superpowers/specs](docs/superpowers/specs) e o plano de construção em [docs/superpowers/plans](docs/superpowers/plans).
+Mais de 200 testes automáticos cobrem as regras que mais podem errar: horários, arquivo atualizado, novas tentativas, envio perdido e "nunca reenviar".
+O desenho completo está em [docs/projeto/design.md](docs/projeto/design.md) e o plano de construção em [docs/projeto/plano.md](docs/projeto/plano.md).
+
+## Projetos irmãos
+
+- [Hub dos Analistas](https://github.com/fishman2004/hub-analistas): mostra na TV da sala os envios que o Pombo fez no dia.
+- [AtualizaPF](https://github.com/fishman2004/Atualiza_PF): atualiza as planilhas do Excel no horário, antes de o Pombo enviar.
 
 ## Aviso sobre o WhatsApp
 
 O Pombo automatiza um número de WhatsApp comum conectado como "aparelho conectado". Isso **não é a API oficial** e vai contra os termos de uso do WhatsApp. Use um número corporativo dedicado, apenas com pessoas que conhecem o número, e nunca para disparo em massa. O caminho oficial está documentado em [docs/whatsapp-hoje-e-com-investimento.md](docs/whatsapp-hoje-e-com-investimento.md).
 
----
+## Licença
 
-Feito por **Kayo Ibiapino**, analista de dados, para tirar da rotina o que uma máquina faz melhor.
+[MIT](LICENSE) © 2026 Kayo Ibiapino. Você pode usar, adaptar e distribuir, inclusive na empresa, desde que mantenha o aviso de direitos autorais e a licença.
+
+## Autor
+
+Criado por **Kayo Ibiapino**, analista de dados e desenvolvedor.
+
+[GitHub](https://github.com/fishman2004) · [LinkedIn](https://www.linkedin.com/in/kayo-ibiapino-584756275/) · [krli_1@proton.me](mailto:krli_1@proton.me)

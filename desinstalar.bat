@@ -81,6 +81,9 @@ del /f /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Pombo.cmd" >n
 rem a pasta da demonstracao so tem dados ficticios
 if exist "%LOCALAPPDATA%\Pombo-demo\" rmdir /s /q "%LOCALAPPDATA%\Pombo-demo"
 
+rem o atalho da Area de Trabalho
+if defined PY %PY% -m pombo.atalho remover
+
 echo  Apagando os arquivos do programa...
 for %%D in (.venv pombo tests tools docs exemplos .pytest_cache __pycache__) do if exist "%%D\" rmdir /s /q "%%D"
 for %%F in (iniciar.bat instalar.bat demo.bat README.md LICENSE pyproject.toml requirements.txt requirements-dev.txt .gitattributes .gitignore) do if exist "%%F" del /f /q "%%F"

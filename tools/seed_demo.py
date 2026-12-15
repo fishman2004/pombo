@@ -62,7 +62,7 @@ def seed(now: datetime | None = None) -> Path:
             Dispatch(id="base", name="Base 8081 (CSV)", files=[base_csv], email_list_ids=["l1"],
                      schedule=Schedule(weekdays=every_day, times=[hours[2]]),
                      subject="Base 8081 {data}", message="{saudacao}! Base completa em anexo."),
-            # análise personalizada no corpo do e-mail (com a chave da IA, o Claude escreve; sem, texto pronto)
+            # análise personalizada no corpo do e-mail (com a Chave API IA, a IA escreve; sem, texto pronto)
             Dispatch(id="acomp", name="Acompanhamento da Pasta (demonstração)", email_list_ids=["l1"],
                      schedule=Schedule(weekdays=every_day, times=[time(18, 30)]),
                      subject="Acompanhamento da Pasta B: {data}",

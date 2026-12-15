@@ -5,11 +5,11 @@ Como funciona:
   fornecedores) e monta um RESUMO só com porcentagens e contagens: participação no faturamento,
   clientes positivados, ritmo do último dia contra a média do mês. Nunca nome de cliente, de vendedor,
   de supervisor (fica só a sigla da equipe, como "S-NORTE") ou valor em reais.
-- Com a chave da IA, o Claude escreve a análise a partir desse resumo. Sem chave, ou se a chamada
-  falhar, o Pombo escreve um texto pronto com os mesmos números. O envio nunca trava por causa da IA.
+- Com a Chave API IA, a IA escreve a análise a partir desse resumo. Sem chave, ou se a chamada
+  falhar, o Pombo escreve um texto pronto com os mesmos números. O envio nunca trava por causa da API de IA.
 - A análise entra onde estiver {analise} na mensagem; sem o campo, vai no fim do e-mail.
   No WhatsApp não vai (fica longa demais para legenda).
-- Nos envios agendados a IA só é usada se eu ligar "Usar a IA também nos envios agendados" em
+- Nos envios agendados a IA só é usada se eu ligar "Usar a Chave API IA também nos envios agendados" em
   Configurações. Sem isso, o agendado leva o texto pronto e a IA fica para o teste e a pré-visualização.
 
 A chave fica num arquivo do PC (chave-ia.txt na pasta de dados do Pombo) ou na variável
@@ -115,7 +115,7 @@ def record_use(kind: str, fonte: str, called_api: bool, aviso: str = "", envio: 
 
 
 def usage(now: datetime | None = None) -> dict:
-    """Resumo para a tela de Configurações: chamadas à IA hoje e no mês, a última análise e o último erro."""
+    """Resumo para a tela de Configurações: chamadas à API de IA hoje e no mês, a última análise e o último erro."""
     now = now or datetime.now()
     rows = _load_usage()
     for r in rows:
@@ -282,7 +282,7 @@ def summary(cfg: Analysis, sales: list[Venda]) -> dict:
     }
 
 
-# ---------- texto pronto (sem IA) ----------
+# ---------- texto pronto (sem Chave API IA) ----------
 
 def local_text(s: dict) -> str:
     lines = [f"Análise do acompanhamento ({s['acompanhamento']}, {s['mes']}, até {s['ultimo_dia']}):"]
@@ -324,7 +324,7 @@ def explain(exc: Exception) -> str:
     try:
         import anthropic
     except ImportError:
-        return "A biblioteca da IA não está instalada: rode o instalar.bat de novo."
+        return "A biblioteca da API de IA não está instalada: rode o instalar.bat de novo."
     if isinstance(exc, anthropic.AuthenticationError):
         return "A chave foi recusada (vencida ou inválida)."
     if isinstance(exc, anthropic.PermissionDeniedError):
@@ -386,7 +386,7 @@ class Result:
 
 
 class Analyst:
-    """Escreve a análise e guarda o resultado: a mesma base não gera duas chamadas à IA
+    """Escreve a análise e guarda o resultado: a mesma base não gera duas chamadas à API de IA
     (vários destinatários, novas tentativas e o teste usam o mesmo texto)."""
 
     def __init__(self, client_factory=_client) -> None:
@@ -421,7 +421,7 @@ class Analyst:
             return Result(local_text(s), "local", "IA desligada nos envios agendados: texto pronto do Pombo."), False
         key = read_key()
         if not key:
-            return Result(local_text(s), "local", "Sem chave da IA: texto pronto do Pombo. Cole a chave em Configurações."), False
+            return Result(local_text(s), "local", "Sem Chave API IA: texto pronto do Pombo. Cole a chave em Configurações."), False
         try:
             return Result(ai_text(self.client_factory(key), s), "ia"), True
         except Exception as exc:

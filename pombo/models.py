@@ -57,7 +57,7 @@ class Snapshot(BaseModel):
 class Analysis(BaseModel):
     """Análise escrita no corpo do e-mail a partir da base de vendas (8081).
 
-    Para a IA vai só um resumo com porcentagens e contagens: nunca nome de cliente, de vendedor
+    Para a API de IA vai só um resumo com porcentagens e contagens: nunca nome de cliente, de vendedor
     ou valor em reais.
     """
 

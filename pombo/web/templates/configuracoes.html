@@ -119,9 +119,9 @@
     <legend>Funcionamento</legend>
     <label style="font-weight:400"><input type="checkbox" name="start_with_windows" {% if settings.start_with_windows %}checked{% endif %}> Abrir o Pombo junto com o Windows</label>
     <label style="font-weight:400"><input type="checkbox" name="demo_mode" {% if settings.demo_mode %}checked{% endif %}> Modo demonstração (não envia nada de verdade)</label>
-    <label style="font-weight:400"><input type="checkbox" name="ai_on_schedule" {% if settings.ai_on_schedule %}checked{% endif %}> Usar a IA também nos envios agendados (análise no e-mail)</label>
+    <label style="font-weight:400"><input type="checkbox" name="ai_on_schedule" {% if settings.ai_on_schedule %}checked{% endif %}> Usar a Chave API IA também nos envios agendados (análise no e-mail)</label>
     <p class="ajuda">Desligado, os envios agendados levam a análise com o texto pronto do Pombo, e a IA escreve só no teste e na pré-visualização.
-      Para a IA vão só porcentagens e contagens, nunca nomes ou valores em reais.</p>
+      Para a API de IA vão só porcentagens e contagens, nunca nomes ou valores em reais.</p>
   </fieldset>
 
   <div><button>Salvar</button></div>
@@ -153,17 +153,17 @@
 {% endif %}
 
 <section id="ia" class="cartao" style="margin-top:18px">
-  <h2>Chave da IA</h2>
+  <h2>Chave API IA</h2>
   <p class="ajuda">Para a análise personalizada nos e-mails dos acompanhamentos. A chave fica só neste PC (arquivo <code>chave-ia.txt</code> na pasta de dados do Pombo).
     Sem chave, ou se a IA não responder, a análise sai com o texto pronto do Pombo, com os mesmos números.</p>
   <p>{% if ia_key %}Chave salva: <code>{{ ia_key }}</code>{% else %}Nenhuma chave salva.{% endif %}</p>
   <form method="post" action="/configuracoes/ia" class="acoes">
-    <input type="password" name="chave" autocomplete="off" placeholder="cole a chave aqui (vazio apaga)" style="flex:1; min-width:260px" aria-label="Chave da IA">
+    <input type="password" name="chave" autocomplete="off" placeholder="cole a chave aqui (vazio apaga)" style="flex:1; min-width:260px" aria-label="Chave API IA">
     <button>Salvar e testar</button>
   </form>
 
-  <h3 style="margin-top:18px">Uso da IA</h3>
-  <p>Chamadas à IA hoje: <strong>{{ ia_uso.hoje }}</strong> ({{ ia_uso.hoje_ok }} respondidas) ·
+  <h3 style="margin-top:18px">Uso da Chave API IA</h3>
+  <p>Chamadas à API de IA hoje: <strong>{{ ia_uso.hoje }}</strong> ({{ ia_uso.hoje_ok }} respondidas) ·
      neste mês: <strong>{{ ia_uso.mes }}</strong> ({{ ia_uso.mes_ok }} respondidas)</p>
   {% set u = ia_uso.ultima %}
   {% if u %}
@@ -180,7 +180,7 @@
     {% for r in ia_uso.recentes %}
       <tr><td>{{ r.when.strftime('%d/%m %H:%M') }}</td>
           <td>{{ 'teste da chave' if r.tipo == 'teste' else (r.envio or 'análise') }}</td>
-          <td>{% if r.fonte == 'ia' %}✦ IA respondeu{% elif not r.chamou_api %}texto pronto (sem chamar a IA){% else %}IA não respondeu{% endif %}{% if r.aviso and r.fonte != 'ia' %} · {{ r.aviso }}{% endif %}</td></tr>
+          <td>{% if r.fonte == 'ia' %}✦ IA respondeu{% elif not r.chamou_api %}texto pronto (sem chamar a API de IA){% else %}IA não respondeu{% endif %}{% if r.aviso and r.fonte != 'ia' %} · {{ r.aviso }}{% endif %}</td></tr>
     {% endfor %}
     </tbody></table>
   </details>

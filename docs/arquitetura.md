@@ -19,7 +19,7 @@ flowchart TB
         EN --> HI[(Histórico CSV<br>pombo/history.py)]
         EN --> AL[Avisos<br>notificação + e-mail]
     end
-    HI -. pasta de rede .-> PAINEL[Painel da equipe / hub na TV]
+    HI -. pasta de rede .-> PAINEL[Hub dos Analistas na TV]
 ```
 
 ## O caminho de um envio
@@ -65,6 +65,7 @@ O motor não sabe como um canal funciona por dentro. Por isso, **migrar para a A
 | `pombo/history.py` | CSV de histórico + pendentes |
 | `pombo/channels/` | E-mail e WhatsApp |
 | `pombo/alerts.py` | Avisos para o analista |
+| `pombo/atalho.py` | Atalho com ícone na Área de Trabalho |
 | `pombo/winsys.py` | Impedir suspensão, abrir com o Windows (sem admin) |
 | `pombo/web/` | Telas |
 | `tools/` | Teste de conexão, dados de exemplo, demonstração |

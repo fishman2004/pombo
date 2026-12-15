@@ -19,7 +19,7 @@ O Pombo aceita qualquer dia da semana, mas os relatórios só ficam atualizados 
 2. O envio cadastrado com sábado/domingo marcado sai sozinho, se o PC com o Pombo estiver ligado.
 3. Se o arquivo não for atualizado, o Pombo **não envia** e avisa: nada de números de sexta circulando como se fossem de sábado.
 
-Com a fase 2 (atualização automática), essa dependência diminui.
+O [AtualizaPF](https://github.com/fishman2004/Atualiza_PF), que atualiza as planilhas no horário, diminui essa dependência.
 
 ## WhatsApp
 
@@ -41,5 +41,5 @@ Com a fase 2 (atualização automática), essa dependência diminui.
 
 ## Outros
 
-- Uma pessoa por instalação. O painel da equipe é a [fase 4 do roadmap](roadmap.md).
+- Cada analista usa a própria instalação. Para ver os envios de todos numa tela, use o [Hub dos Analistas](https://github.com/fishman2004/hub-analistas).
 - Mudar a pasta do histórico só vale depois de fechar e abrir o Pombo.

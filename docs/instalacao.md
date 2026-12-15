@@ -16,11 +16,11 @@ No GitHub: botão verde **Code › Download ZIP**. Extraia numa pasta fixa, por 
 
 ## 3. Instalar
 
-Dois cliques em **`instalar.bat`**. Ele cria um ambiente isolado (`.venv`) dentro da pasta do Pombo e baixa as bibliotecas. Leva 1 a 3 minutos.
+Dois cliques em **`instalar.bat`**. Ele cria um ambiente isolado (`.venv`) dentro da pasta do Pombo e baixa as bibliotecas. Leva 1 a 3 minutos. No fim, cria o atalho **Pombo**, com ícone, na Área de Trabalho. Se a empresa bloquear a criação do atalho, o instalador avisa e o `iniciar.bat` continua valendo.
 
 ## 4. Abrir
 
-Dois cliques em **`iniciar.bat`**. O Pombo abre no navegador em `http://127.0.0.1:8765`.
+Dois cliques no atalho **Pombo** da Área de Trabalho (ou em **`iniciar.bat`**). O Pombo abre no navegador em `http://127.0.0.1:8765`.
 Abrir de novo não cria uma segunda cópia: só mostra a tela.
 
 ## 5. Configurar

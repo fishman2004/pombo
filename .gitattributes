@@ -4,3 +4,4 @@
 *.xlsx binary
 *.png binary
 *.csv -text
+*.ico binary

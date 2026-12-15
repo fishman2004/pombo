@@ -209,4 +209,4 @@ def test_settings_show_ai_usage(env, monkeypatch):
 
     analise.record_use("analise", "ia", True, envio="Acompanhamento da Pasta B")
     html = c.get("/configuracoes").text
-    assert "Uso da IA" in html and "escrita pela IA" in html and "Acompanhamento da Pasta B" in html
+    assert "Uso da Chave API IA" in html and "escrita pela IA" in html and "Acompanhamento da Pasta B" in html

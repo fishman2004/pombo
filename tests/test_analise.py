@@ -85,7 +85,7 @@ def test_wrong_file_explains(tmp_path):
 
 def test_without_key_uses_local_text():
     r = analise.Analyst(lambda key: pytest.fail("não devia chamar a IA")).write(Analysis(source=EXEMPLO), use_ai=True)
-    assert r.fonte == "local" and "clientes positivados" in r.text and "Sem chave" in r.aviso
+    assert r.fonte == "local" and "clientes positivados" in r.text and "Sem Chave API IA" in r.aviso
 
 
 def test_with_key_calls_ai_once_and_caches():

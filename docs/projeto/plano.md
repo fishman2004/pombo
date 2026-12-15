@@ -1,6 +1,6 @@
-# Sistema de Envio — Implementation Plan
+# Pombo: plano de construção
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Plano usado para construir a primeira versão. Fica aqui como registro: o estado atual está no [README](../../README.md).
 
 **Goal:** Programa local em Python que envia arquivos (planilhas) por e-mail e WhatsApp em horários agendados, só quando o arquivo foi atualizado, registrando tudo num histórico CSV.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12+, FastAPI + Uvicorn + Jinja2 + HTMX (arquivo local, sem build de JS), `smtplib` (stdlib), `keyring`, `win11toast`, `openpyxl` (só para gerar exemplos), biblioteca de WhatsApp escolhida na Task 1, pytest + httpx.
 
-**Spec:** `docs/superpowers/specs/2026-10-18-sistema-envio-design.md`
+**Spec:** `docs/projeto/design.md`
 
 ## Global Constraints
 
@@ -83,7 +83,7 @@ Primeiro risco do projeto (spec §10): a rede da empresa pode bloquear SMTP ou W
 **Interfaces:**
 - Produces: decisão registrada em `docs/decisoes.md` ("Biblioteca de WhatsApp: X, porque…"), usada na Task 6.
 
-- [ ] **Step 1:** `git init`. O `.gitignore` cobre: `.venv/`, `__pycache__/`, `.pytest_cache/`, `.superpowers/`, `*.csv` fora de `exemplos/`, `*.xlsx` fora de `exemplos/`, `whatsapp-sessao*/`, `.env`.
+- [ ] **Step 1:** `git init`. O `.gitignore` cobre: `.venv/`, `__pycache__/`, `.pytest_cache/`, `*.csv` fora de `exemplos/`, `*.xlsx` fora de `exemplos/`, `whatsapp-sessao*/`, `.env`.
 - [ ] **Step 2:** `tests/test_smoke.py` com `def test_package_imports(): import sistema_envio`. Rodar `python -m pytest -q`. Esperado: `1 passed`.
 - [ ] **Step 3:** Escrever `tools/connection_test.py` (script interativo, sem testes automáticos). Ele pergunta servidor, porta, segurança (SSL/STARTTLS), usuário e senha (`getpass`). Envia um e-mail com `exemplos/teste.txt` anexado para o próprio usuário e imprime `E-MAIL OK` ou o erro completo. Depois, para cada biblioteca candidata instalada, conecta por QR code (impresso no terminal ou salvo como PNG), lista os grupos e envia um documento para um número informado. Imprime `WHATSAPP OK (<biblioteca>)` ou o erro. Candidatas, nesta ordem: `neonize` (Python, protocolo whatsmeow); se falhar, `whatsapp-web.js` via um script Node de 20 linhas em `tools/wa_test.js`.
 - [ ] **Step 4 (manual, pelo Kayo, no PC da empresa):** instalar o Python "só para mim", baixar a pasta, rodar `python tools/connection_test.py` com o número corporativo. Esperado: `E-MAIL OK` e `WHATSAPP OK (...)`. Anotar porta e segurança que funcionaram.
